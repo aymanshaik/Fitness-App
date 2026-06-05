@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EMOM Fitness">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>EMOM Fitness</title>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>console.log('SW failed:',e)));
+}
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg:#0a0a0c;--bg-elev:#141417;--bg-elev2:#1c1c21;--line:#26262c;
+  --txt:#f4f4f5;--txt-dim:#8a8a93;--txt-faint:#5a5a62;
+  --move:#fa2d48;--exercise:#a3fa00;--stand:#00e5ff;--accent:#fa2d48;
+  --beg:#34d399;--int:#fbbf24;--adv:#fa2d48;--radius:22px;
+  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:'Bricolage Grotesque',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+.app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;
+  background:radial-gradient(120% 60% at 80% -10%, rgba(250,45,72,.10), transparent 60%),radial-gradient(100% 50% at 0% 110%, rgba(0,229,255,.06), transparent 55%),var(--bg)}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) 0 100px}
+.scroll::-webkit-scrollbar{display:none}
+
+.ic{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
+.ic svg{width:1em;height:1em;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.head{display:flex;align-items:center;justify-content:space-between;padding:14px 22px 6px}
+.head h1{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.head .ico{width:40px;height:40px;border-radius:50%;background:var(--bg-elev);display:grid;place-items:center;font-size:19px;border:1px solid var(--line);color:var(--txt);cursor:pointer}
+.section-h{display:flex;align-items:baseline;justify-content:space-between;padding:22px 22px 12px}
+.section-h h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.eyebrow{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-faint)}
+
+.page{display:none;animation:fade .32s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.type-list{padding:4px 22px 0;display:flex;flex-direction:column;gap:14px}
+.type-card{position:relative;overflow:hidden;border-radius:var(--radius);padding:22px;cursor:pointer;transition:transform .2s;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid rgba(255,255,255,.08)}
+.type-card:active{transform:scale(.98)}
+.type-card::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpath d='M0 30h60M30 0v60' stroke='rgba(255,255,255,0.05)'/%3E%3C/svg%3E")}
+.type-card .tile{position:absolute;top:16px;right:18px;font-size:30px;color:rgba(255,255,255,.92)}
+.type-card .tag{position:relative;font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.85);margin-bottom:5px}
+.type-card h3{position:relative;font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.type-card p{position:relative;font-size:12.5px;color:rgba(255,255,255,.82);margin-top:5px;font-weight:500}
+.tc-strength{background:linear-gradient(135deg,#fa2d48,#7a0f1f)}
+.tc-endurance{background:linear-gradient(135deg,#00e5ff,#0a4d8c)}
+.tc-emom{background:linear-gradient(135deg,#fbbf24,#92500a)}
+
+.list{padding:0 22px}
+.row{display:flex;align-items:center;gap:14px;background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;transition:transform .15s}
+.row:active{transform:scale(.98)}
+.row .badge{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;flex-shrink:0;color:#fff}
+.row .info{flex:1;min-width:0}
+.row .info h4{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.row .info .meta{font-size:12px;color:var(--txt-dim);margin-top:2px;font-weight:500}
+.row .chev{color:var(--txt-faint);font-size:18px}
+.row .bk{font-size:20px;color:var(--txt-faint);transition:.15s;width:30px;display:grid;place-items:center}
+.row .bk.on{color:var(--int)}
+
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 22px}
+.qcard{background:var(--bg-elev);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;transition:transform .2s;position:relative;overflow:hidden;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.qcard:active{transform:scale(.97)}
+.qcard .qe{font-size:22px}
+.qcard h4{font-size:15px;font-weight:700;letter-spacing:-.01em}
+.qcard .meta{font-size:11px;color:var(--txt-dim);font-weight:500;margin-top:2px}
+.qcard .glow{position:absolute;width:80px;height:80px;border-radius:50%;filter:blur(28px);opacity:.5;top:-20px;right:-20px}
+
+.sub-head{display:flex;align-items:center;gap:12px;padding:14px 22px 4px}
+.sub-head .back{width:40px;height:40px;border-radius:50%;background:var(--bg-elev);border:1px solid var(--line);color:var(--txt);font-size:18px;font-family:inherit;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.sub-head h1{font-size:26px;font-weight:800;letter-spacing:-.03em}
+.crumb{padding:2px 22px 0;font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--txt-faint);text-transform:uppercase}
+
+.set-card{margin:0 22px 16px;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.set-card .label{font-size:13px;font-weight:700;letter-spacing:-.01em;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.set-card .label .v{font-family:'Spline Sans Mono',monospace;color:var(--accent);font-weight:600;font-size:12px}
+.chipwrap{display:flex;flex-wrap:wrap;gap:8px}
+.sel{padding:10px 15px;border-radius:999px;background:var(--bg-elev2);border:1px solid var(--line);font-size:13px;font-weight:600;cursor:pointer;color:var(--txt-dim);transition:.15s}
+.sel.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.muscle .sel.on{background:var(--exercise);border-color:var(--exercise);color:#0a0a0c}
+
+.btn{display:block;width:calc(100% - 44px);margin:8px 22px 0;padding:17px;border-radius:16px;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:16px;font-weight:800;letter-spacing:-.01em;cursor:pointer;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.98);filter:brightness(1.1)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:var(--bg-elev);color:var(--txt);border:1px solid var(--line)}
+
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:6px 18px 2px}
+.day{background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;cursor:pointer;transition:.15s;position:relative}
+.day:active{transform:scale(.95)}
+.day .dn{font-family:'Spline Sans Mono',monospace;font-size:10px;color:var(--txt-faint);letter-spacing:.05em}
+.day .dd{font-size:17px;font-weight:800;margin-top:3px}
+.day.on{background:var(--accent);border-color:var(--accent)}
+.day.on .dn,.day.on .dd{color:#fff}
+.day .pip{width:5px;height:5px;border-radius:50%;background:var(--exercise);margin:4px auto 0}
+.day.today .dd{color:var(--accent)}
+.day.on.today .dd{color:#fff}
+.plan-head{display:flex;align-items:baseline;justify-content:space-between;padding:18px 22px 10px}
+.plan-head h2{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.plan-head .add{font-size:13px;color:var(--accent);font-weight:700;cursor:pointer}
+.empty{margin:0 22px;padding:34px 20px;text-align:center;border:1.5px dashed var(--line);border-radius:var(--radius);color:var(--txt-dim)}
+.empty .e{font-size:28px;color:var(--txt-faint)}
+.empty p{font-size:13px;margin-top:8px;font-weight:500}
+.plan-item{display:flex;align-items:center;gap:12px;background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;padding:13px;margin:0 22px 10px}
+.plan-item .tline{width:4px;align-self:stretch;border-radius:99px;background:var(--accent)}
+.plan-item .info{flex:1}
+.plan-item .info h4{font-size:14.5px;font-weight:700}
+.plan-item .info .meta{font-size:11.5px;color:var(--txt-dim);margin-top:2px;font-weight:500}
+.plan-item .x{color:var(--txt-faint);font-size:15px;cursor:pointer;padding:4px}
+
+.seg{display:flex;gap:8px;padding:6px 22px 14px;overflow-x:auto}
+.seg::-webkit-scrollbar{display:none}
+.seg .s{flex:0 0 auto;padding:9px 16px;border-radius:999px;background:var(--bg-elev);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--txt-dim);cursor:pointer;transition:.15s}
+.seg .s.on{background:var(--txt);color:#000;border-color:var(--txt)}
+
+.sync-hero{margin:6px 22px 0;border-radius:var(--radius);padding:24px;background:linear-gradient(140deg,#00e5ff,#0a3a6e);position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.sync-hero .e{font-size:30px;position:relative;color:#fff}
+.sync-hero h2{font-size:23px;font-weight:800;letter-spacing:-.03em;margin-top:8px;position:relative}
+.sync-hero p{font-size:13px;color:rgba(255,255,255,.85);margin-top:4px;font-weight:500;position:relative}
+.code-box{margin:16px 22px 0;background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--radius);padding:20px;text-align:center}
+.code-box .lab{font-family:'Spline Sans Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--txt-faint)}
+.code-box .code{font-family:'Spline Sans Mono',monospace;font-size:38px;font-weight:600;letter-spacing:.18em;margin-top:8px;color:var(--stand)}
+.roster{display:flex;flex-direction:column;gap:10px}
+.member{display:flex;align-items:center;gap:12px;background:var(--bg-elev2);border-radius:14px;padding:11px 13px}
+.member .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0}
+.member .nm{flex:1;font-size:14px;font-weight:700}
+.member .st{font-family:'Spline Sans Mono',monospace;font-size:10.5px;color:var(--beg);font-weight:500}
+.member .st.wait{color:var(--int)}
+.join-row{display:flex;gap:10px;margin:14px 22px 0}
+.join-row input{flex:1;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--txt);font-family:'Spline Sans Mono',monospace;font-size:16px;letter-spacing:.12em;text-align:center;outline:none}
+.join-row input::placeholder{color:var(--txt-faint);letter-spacing:.12em}
+.note{margin:14px 22px 0;font-size:11.5px;color:var(--txt-faint);line-height:1.5;font-style:italic}
+
+.profile-top{display:flex;flex-direction:column;align-items:center;padding:8px 22px 4px;text-align:center}
+.avatar{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#fa2d48,#7a0f1f);display:grid;place-items:center;font-size:34px;font-weight:800;color:#fff;border:2px solid rgba(255,255,255,.12)}
+.profile-top h2{font-size:23px;font-weight:800;letter-spacing:-.03em;margin-top:12px}
+.profile-top .sub{font-size:13px;color:var(--txt-dim);font-weight:500;margin-top:2px}
+.stat3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:18px 22px 4px}
+.stat3 .s{background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;padding:14px 6px;text-align:center}
+.stat3 .s .n{font-size:20px;font-weight:800;font-family:'Spline Sans Mono',monospace}
+.stat3 .s .l{font-size:10px;color:var(--txt-dim);margin-top:3px;font-weight:600;letter-spacing:.04em}
+.field{margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.field .fl{font-size:12px;color:var(--txt-dim);font-weight:600;margin-bottom:8px;display:block}
+.field input.text{width:100%;background:var(--bg-elev2);border:1px solid var(--line);border-radius:12px;padding:13px;color:var(--txt);font-family:inherit;font-size:15px;font-weight:600;outline:none}
+.field input.text:focus{border-color:var(--accent)}
+.menu-row{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.menu-row:last-child{border-bottom:none}
+.menu-row .mi{width:36px;height:36px;border-radius:10px;background:var(--bg-elev2);display:grid;place-items:center;font-size:18px;color:var(--txt);flex-shrink:0}
+.menu-row .mt{flex:1;font-size:14.5px;font-weight:600}
+.menu-row .chev{color:var(--txt-faint);font-size:16px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-row .t{font-size:14px;font-weight:600}
+.toggle-row .t small{display:block;color:var(--txt-faint);font-weight:500;font-size:11.5px;margin-top:2px}
+.switch{width:48px;height:28px;border-radius:999px;background:var(--bg-elev2);border:1px solid var(--line);position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.switch.on{background:var(--accent);border-color:var(--accent)}
+.switch i{position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on i{left:22px}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:999px;background:var(--bg-elev2);outline:none;margin:6px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--txt);cursor:pointer;border:3px solid var(--accent)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--txt);cursor:pointer;border:3px solid var(--accent)}
+
+.sheet{position:absolute;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column;animation:slideUp .35s cubic-bezier(.3,.9,.3,1)}
+.sheet.active{display:flex}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:none}}
+.sheet-head{padding:calc(var(--safe-t) + 14px) 22px 10px;display:flex;align-items:center;gap:14px}
+.sheet-head .back{font-size:15px;font-weight:700;color:var(--accent);background:none;border:none;font-family:inherit;cursor:pointer}
+.sheet-body{flex:1;overflow-y:auto;padding:0 22px 120px}
+.sheet-body::-webkit-scrollbar{display:none}
+.hero{border-radius:var(--radius);padding:24px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero .emoji{font-size:38px;color:#fff}
+.hero h2{font-size:28px;font-weight:800;letter-spacing:-.03em;margin-top:8px;color:#fff}
+.hero p{font-size:14px;color:rgba(255,255,255,.85);margin-top:4px;font-weight:500}
+.stat-strip{display:flex;gap:10px;margin-bottom:20px}
+.stat-strip .s{flex:1;background:var(--bg-elev);border:1px solid var(--line);border-radius:14px;padding:14px 8px;text-align:center}
+.stat-strip .s .n{font-size:20px;font-weight:800;font-family:'Spline Sans Mono',monospace}
+.stat-strip .s .l{font-size:10.5px;color:var(--txt-dim);margin-top:3px;font-weight:600;letter-spacing:.04em}
+.ex-item{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.ex-item .num{width:28px;height:28px;border-radius:9px;background:var(--bg-elev2);display:grid;place-items:center;font-size:12px;font-weight:700;font-family:'Spline Sans Mono',monospace;color:var(--txt-dim);flex-shrink:0}
+.ex-item .nm{flex:1;font-size:15px;font-weight:600}
+.ex-item .dur{font-size:13px;color:var(--accent);font-weight:700;font-family:'Spline Sans Mono',monospace}
+.sheet-foot{position:absolute;bottom:0;left:0;right:0;padding:14px 22px calc(14px + var(--safe-b));background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:12px}
+.sheet-foot .btn{flex:1;margin:0;width:auto}
+
+.timer{position:absolute;inset:0;z-index:40;display:none;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--safe-t) + 24px) 24px calc(28px + var(--safe-b));transition:background .5s}
+.timer.active{display:flex}
+.timer-top{width:100%;display:flex;align-items:center;justify-content:space-between}
+.timer-top .done-pill{font-family:'Spline Sans Mono',monospace;font-size:13px;font-weight:600;background:rgba(255,255,255,.14);padding:7px 14px;border-radius:999px;color:#fff}
+.timer-top .close{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);border:none;color:#fff;font-size:17px;cursor:pointer}
+.timer-mid{display:flex;flex-direction:column;align-items:center;text-align:center}
+.phase{font-family:'Spline Sans Mono',monospace;font-size:14px;letter-spacing:.22em;text-transform:uppercase;font-weight:600;opacity:.9;color:#fff}
+.ring-wrap{position:relative;width:280px;height:280px;margin:22px 0}
+.ring-wrap svg{transform:rotate(-90deg)}
+.tcount{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.tcount .big{font-size:96px;font-weight:800;font-family:'Spline Sans Mono',monospace;line-height:.9;letter-spacing:-.04em}
+.cur-ex{font-size:26px;font-weight:800;letter-spacing:-.02em;min-height:32px;color:#fff}
+.next-ex{margin-top:10px;font-size:13px;opacity:.85;font-weight:600;color:#fff}
+.next-ex b{font-weight:800}
+.timer-ctrl{display:flex;align-items:center;gap:18px;width:100%;justify-content:center}
+.tbtn{border:none;font-family:inherit;cursor:pointer;color:#fff;font-weight:800;display:grid;place-items:center;line-height:1.2}
+.tbtn.main{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.95);color:#000;font-size:15px}
+.tbtn.sec{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.16);font-size:13px}
+
+.complete{position:absolute;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center}
+.complete.active{display:flex;animation:fade .4s}
+.complete .trophy{font-size:60px;color:var(--int);animation:pop .6s cubic-bezier(.2,1.3,.5,1)}
+@keyframes pop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.complete h2{font-size:30px;font-weight:800;letter-spacing:-.03em;margin-top:12px}
+.complete .sub{font-size:14px;color:var(--txt-dim);margin-top:4px;font-weight:500}
+.comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:320px;margin:28px 0}
+.comp-grid .c{background:var(--bg-elev);border:1px solid var(--line);border-radius:18px;padding:18px}
+.comp-grid .c .e{font-size:22px;color:var(--accent)}
+.comp-grid .c .n{font-size:26px;font-weight:800;font-family:'Spline Sans Mono',monospace;margin-top:6px}
+.comp-grid .c .l{font-size:11px;color:var(--txt-dim);font-weight:600;margin-top:2px}
+
+.modal{position:absolute;inset:0;z-index:55;background:rgba(0,0,0,.6);display:none;align-items:flex-end;animation:fade .25s}
+.modal.active{display:flex}
+.modal-card{background:var(--bg-elev);width:100%;max-width:480px;margin:0 auto;border-radius:24px 24px 0 0;border:1px solid var(--line);border-bottom:none;padding:8px 0 calc(20px + var(--safe-b));max-height:72dvh;display:flex;flex-direction:column;animation:slideUp .3s}
+.modal-card .grab{width:40px;height:4px;border-radius:99px;background:var(--line);margin:10px auto 6px}
+.modal-card h3{font-size:18px;font-weight:800;padding:8px 22px 12px}
+.modal-list{overflow-y:auto;padding:0 22px}
+.modal-list::-webkit-scrollbar{display:none}
+
+.nav{position:absolute;bottom:0;left:0;right:0;display:flex;background:rgba(14,14,17,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:8px 0 calc(8px + var(--safe-b))}
+.nav button{flex:1;background:none;border:none;color:var(--txt-faint);font-family:inherit;font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:color .15s;padding:4px}
+.nav button .ni{font-size:21px}
+.nav button.on{color:var(--accent)}
+
+.toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--bg-elev2);border:1px solid var(--line);color:var(--txt);padding:12px 18px;border-radius:14px;font-size:13px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:88%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scroll" id="scroll">
+
+    <section class="page active" id="p-home">
+      <div class="head"><h1>Workouts</h1>
+        <div class="ico" onclick="go('p-profile')"><span class="ic" data-icon="user"></span></div>
+      </div>
+      <div class="section-h"><h2>Choose Your Training</h2></div>
+      <div class="type-list">
+        <div class="type-card tc-strength" onclick="go('p-strength')">
+          <span class="tile ic" data-icon="dumbbell"></span><div class="tag">Build Muscle</div><h3>Strength</h3>
+          <p>Supersets &amp; classic splits · pick equipment &amp; muscles</p>
+        </div>
+        <div class="type-card tc-endurance" onclick="go('p-endurance')">
+          <span class="tile ic" data-icon="activity"></span><div class="tag">Build Engine</div><h3>Endurance</h3>
+          <p>HIIT &amp; cardio sessions</p>
+        </div>
+        <div class="type-card tc-emom" onclick="go('p-emom')">
+          <span class="tile ic" data-icon="flame"></span><div class="tag">Every Minute</div><h3>EMOM</h3>
+          <p>Structured EMOM programs</p>
+        </div>
+      </div>
+      <div class="section-h"><h2>Quick Workouts</h2></div>
+      <div class="qgrid" id="quick"></div>
+    </section>
+
+    <section class="page" id="p-strength">
+      <div class="sub-head"><button class="back" onclick="go('p-home')"><span class="ic" data-icon="chevron-left"></span></button><h1>Strength</h1></div>
+      <div class="crumb">Home / Strength</div>
+      <div class="list" style="margin-top:14px">
+        <div class="row" onclick="openSelector('Supersets')">
+          <div class="badge" style="background:linear-gradient(135deg,#fa2d48,#7a0f1f)"><span class="ic" data-icon="zap"></span></div>
+          <div class="info"><h4>Supersets</h4><div class="meta">Paired moves, minimal rest</div></div><div class="chev">›</div>
+        </div>
+        <div class="row" onclick="openSelector('Classic')">
+          <div class="badge" style="background:linear-gradient(135deg,#fa2d48,#7a0f1f)"><span class="ic" data-icon="dumbbell"></span></div>
+          <div class="info"><h4>Classic</h4><div class="meta">Straight sets, full recovery</div></div><div class="chev">›</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="p-selector">
+      <div class="sub-head"><button class="back" onclick="go('p-strength')"><span class="ic" data-icon="chevron-left"></span></button><h1 id="sel-title">Supersets</h1></div>
+      <div class="crumb" id="sel-crumb">Home / Strength / Supersets</div>
+      <div class="set-card" style="margin-top:14px">
+        <div class="label">Equipment <span class="v" id="eq-count">None selected</span></div>
+        <div class="chipwrap" id="equip">
+          <div class="sel" data-e="Bodyweight">Bodyweight</div><div class="sel" data-e="Dumbbells">Dumbbells</div>
+          <div class="sel" data-e="Barbell">Barbell</div><div class="sel" data-e="Kettlebell">Kettlebell</div>
+          <div class="sel" data-e="Cable">Cable</div><div class="sel" data-e="Machine">Machine</div><div class="sel" data-e="Band">Band</div>
+        </div>
+      </div>
+      <div class="set-card muscle">
+        <div class="label">Target Muscle Group <span class="v" id="mu-count">None selected</span></div>
+        <div class="chipwrap" id="muscle">
+          <div class="sel" data-m="Chest">Chest</div><div class="sel" data-m="Shoulder">Shoulder</div>
+          <div class="sel" data-m="Triceps">Triceps</div><div class="sel" data-m="Core">Core</div>
+          <div class="sel" data-m="Back">Back</div><div class="sel" data-m="Biceps">Biceps</div><div class="sel" data-m="Legs">Legs</div>
+        </div>
+      </div>
+      <button class="btn" id="gen-btn" onclick="genStrength()" disabled>Select equipment &amp; muscles</button>
+    </section>
+
+    <section class="page" id="p-endurance">
+      <div class="sub-head"><button class="back" onclick="go('p-home')"><span class="ic" data-icon="chevron-left"></span></button><h1>Endurance</h1></div>
+      <div class="crumb">Home / Endurance</div>
+      <div class="list" id="endurance-list" style="margin-top:14px"></div>
+    </section>
+
+    <section class="page" id="p-emom">
+      <div class="sub-head"><button class="back" onclick="go('p-home')"><span class="ic" data-icon="chevron-left"></span></button><h1>EMOM</h1></div>
+      <div class="crumb">Home / EMOM</div>
+      <div class="list" id="emom-list" style="margin-top:14px"></div>
+    </section>
+
+    <section class="page" id="p-planner">
+      <div class="head"><h1>Weekly Planner</h1><div class="ico" onclick="toast('Showing this week')"><span class="ic" data-icon="calendar"></span></div></div>
+      <div class="crumb" id="week-label">This Week</div>
+      <div class="week-strip" id="week" style="margin-top:10px"></div>
+      <div class="plan-head"><h2 id="plan-day">Monday</h2><span class="add" onclick="openAddToPlan()">+ Add Workout</span></div>
+      <div id="plan-body"></div>
+    </section>
+
+    <section class="page" id="p-saved">
+      <div class="head"><h1>Saved</h1><div class="ico"><span class="ic" data-icon="bookmark"></span></div></div>
+      <div class="seg" id="saved-seg">
+        <div class="s on" data-f="All">All</div><div class="s" data-f="Strength">Strength</div>
+        <div class="s" data-f="Endurance">Endurance</div><div class="s" data-f="EMOM">EMOM</div>
+      </div>
+      <div class="list" id="saved-list"></div>
+    </section>
+
+    <section class="page" id="p-sync">
+      <div class="head"><h1>Sync</h1><div class="ico"><span class="ic" data-icon="users"></span></div></div>
+      <div class="sync-hero">
+        <span class="e ic" data-icon="users"></span><h2>Train Together</h2>
+        <p>Start a live session and invite friends to sweat through the same workout, in sync.</p>
+      </div>
+      <div class="code-box"><div class="lab">Your Session Code</div><div class="code" id="sync-code">F1T-902</div></div>
+      <button class="btn" onclick="toast('Live sessions arrive once the backend is added')">Host a Session</button>
+      <div class="join-row">
+        <input id="join-code" placeholder="ENTER CODE" maxlength="7">
+        <button class="btn ghost" style="width:auto;margin:0;padding:14px 20px" onclick="toast('Live sessions arrive once the backend is added')">Join</button>
+      </div>
+      <div class="section-h" style="padding-bottom:8px"><h2 style="font-size:17px">In This Session</h2></div>
+      <div class="list"><div class="roster">
+        <div class="member"><div class="av" style="background:var(--move)" id="you-av">A</div><div class="nm" id="you-nm">You (Host)</div><div class="st">● Ready</div></div>
+        <div class="member"><div class="av" style="background:var(--stand)">J</div><div class="nm">Jordan</div><div class="st">● Ready</div></div>
+        <div class="member"><div class="av" style="background:var(--int)">M</div><div class="nm">Mia</div><div class="st wait">● Joining…</div></div>
+      </div></div>
+      <div class="note">Live multi-person sessions need a server, which is the next phase of the build — this screen is a preview of how it will look and work.</div>
+    </section>
+
+    <section class="page" id="p-profile">
+      <div class="sub-head"><button class="back" onclick="go('p-home')"><span class="ic" data-icon="chevron-left"></span></button><h1>Profile</h1></div>
+      <div class="profile-top">
+        <div class="avatar" id="prof-avatar">A</div>
+        <h2 id="prof-name">Athlete</h2>
+        <div class="sub" id="prof-sub">Intermediate · Goal: Build Muscle</div>
+      </div>
+      <div class="stat3">
+        <div class="s"><div class="n" id="stat-workouts">0</div><div class="l">WORKOUTS</div></div>
+        <div class="s"><div class="n" id="stat-streak">0</div><div class="l">DAY STREAK</div></div>
+        <div class="s"><div class="n" id="stat-cal">0</div><div class="l">CALORIES</div></div>
+      </div>
+      <div class="section-h"><h2 style="font-size:17px">Your Details</h2></div>
+      <div class="set-card">
+        <div class="field"><label class="fl">Display Name</label><input class="text" type="text" id="name-input" placeholder="Your name"></div>
+        <div class="field"><label class="fl">Fitness Level</label>
+          <div class="chipwrap" id="level">
+            <div class="sel" data-l="Beginner">Beginner</div><div class="sel on" data-l="Intermediate">Intermediate</div><div class="sel" data-l="Advanced">Advanced</div>
+          </div>
+        </div>
+        <div class="field"><label class="fl">Primary Goal</label>
+          <div class="chipwrap" id="goal">
+            <div class="sel on" data-g="Build Muscle">Build Muscle</div><div class="sel" data-g="Lose Fat">Lose Fat</div>
+            <div class="sel" data-g="Endurance">Endurance</div><div class="sel" data-g="Stay Active">Stay Active</div>
+          </div>
+        </div>
+        <div class="field"><label class="fl">Units</label>
+          <div class="chipwrap" id="units">
+            <div class="sel on" data-u="Metric (kg)">Metric (kg)</div><div class="sel" data-u="Imperial (lb)">Imperial (lb)</div>
+          </div>
+        </div>
+      </div>
+      <div class="section-h"><h2 style="font-size:17px">More</h2></div>
+      <div class="set-card" style="padding:4px 20px">
+        <div class="menu-row" onclick="go('p-settings')"><div class="mi"><span class="ic" data-icon="settings"></span></div><div class="mt">Settings</div><div class="chev">›</div></div>
+        <div class="menu-row" onclick="toast('Achievements coming soon')"><div class="mi"><span class="ic" data-icon="award"></span></div><div class="mt">Achievements</div><div class="chev">›</div></div>
+        <div class="menu-row" onclick="toast('Help & feedback coming soon')"><div class="mi"><span class="ic" data-icon="help"></span></div><div class="mt">Help &amp; Feedback</div><div class="chev">›</div></div>
+      </div>
+    </section>
+
+    <section class="page" id="p-settings">
+      <div class="sub-head"><button class="back" onclick="go('p-profile')"><span class="ic" data-icon="chevron-left"></span></button><h1>Settings</h1></div>
+      <div class="crumb">Profile / Settings</div>
+      <div class="section-h"><h2 style="font-size:17px">Workout Defaults</h2></div>
+      <div class="set-card">
+        <div class="label">Interval Duration <span class="v" id="dur-v">60s</span></div>
+        <input type="range" id="dur" min="20" max="90" step="5" value="60">
+        <div class="label" style="margin-top:16px">Rest Between <span class="v" id="rest-v">15s</span></div>
+        <input type="range" id="rest" min="0" max="45" step="5" value="15">
+        <div class="label" style="margin-top:16px">Default Circuits <span class="v" id="circ-v">3</span></div>
+        <input type="range" id="circ" min="1" max="8" step="1" value="3">
+      </div>
+      <div class="section-h"><h2 style="font-size:17px">Preferences</h2></div>
+      <div class="set-card" style="padding:6px 20px">
+        <div class="toggle-row"><div class="t">Sound Cues<small>Beeps at interval changes</small></div><div class="switch on" data-pref="sound"><i></i></div></div>
+        <div class="toggle-row"><div class="t">Vibration<small>Haptic feedback on phase change</small></div><div class="switch on" data-pref="vibrate"><i></i></div></div>
+        <div class="toggle-row"><div class="t">Countdown Beeps<small>Last 3 seconds of each phase</small></div><div class="switch on" data-pref="countdown"><i></i></div></div>
+        <div class="toggle-row"><div class="t">Keep Screen Awake<small>During active workouts</small></div><div class="switch on" data-pref="wakelock"><i></i></div></div>
+      </div>
+      <div class="section-h"><h2 style="font-size:17px">App</h2></div>
+      <div class="set-card" style="padding:4px 20px">
+        <div class="menu-row" onclick="toast('Notifications coming soon')"><div class="mi"><span class="ic" data-icon="bell"></span></div><div class="mt">Notifications</div><div class="chev">›</div></div>
+        <div class="menu-row" onclick="toast('Privacy coming soon')"><div class="mi"><span class="ic" data-icon="shield"></span></div><div class="mt">Privacy</div><div class="chev">›</div></div>
+        <div class="menu-row" onclick="toast('EMOM Fitness · v1.0')"><div class="mi"><span class="ic" data-icon="info"></span></div><div class="mt">About EMOM Fitness</div><div class="chev">›</div></div>
+      </div>
+      <button class="btn ghost" onclick="resetAll()">Reset All Data</button>
+    </section>
+
+  </div>
+
+  <div class="sheet" id="sheet">
+    <div class="sheet-head"><button class="back" onclick="closeSheet()">‹ Back</button></div>
+    <div class="sheet-body">
+      <div class="hero" id="hero">
+        <span class="emoji ic" id="hero-emoji" data-icon="flame"></span>
+        <h2 id="hero-title">Workout</h2>
+        <p id="hero-sub"></p>
+      </div>
+      <div class="stat-strip">
+        <div class="s"><div class="n" id="st-min">15</div><div class="l">MINUTES</div></div>
+        <div class="s"><div class="n" id="st-rounds">3</div><div class="l">ROUNDS</div></div>
+        <div class="s"><div class="n" id="st-cal">~180</div><div class="l">CAL EST.</div></div>
+      </div>
+      <div class="eyebrow" style="padding:0 0 6px">Exercises</div>
+      <div id="ex-list"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn ghost" onclick="saveCurrent()" id="save-btn">♡ Save</button>
+      <button class="btn" onclick="startWorkout()">Start</button>
+    </div>
+  </div>
+
+  <div class="timer" id="timer">
+    <div class="timer-top">
+      <div class="done-pill"><span id="t-done">0</span> done</div>
+      <button class="close" onclick="stopTimer()">✕</button>
+    </div>
+    <div class="timer-mid">
+      <div class="phase" id="t-phase">GET READY</div>
+      <div class="ring-wrap">
+        <svg width="280" height="280" viewBox="0 0 280 280">
+          <circle cx="140" cy="140" r="128" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="14"/>
+          <circle id="t-ring" cx="140" cy="140" r="128" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+        </svg>
+        <div class="tcount"><div class="big" id="t-count">00</div></div>
+      </div>
+      <div class="cur-ex" id="t-ex">Get Ready</div>
+      <div class="next-ex">Up Next &nbsp;›&nbsp; <b id="t-next">—</b></div>
+    </div>
+    <div class="timer-ctrl">
+      <button class="tbtn sec" onclick="stopTimer()">Stop</button>
+      <button class="tbtn main" id="t-pause" onclick="togglePause()">Pause</button>
+      <button class="tbtn sec" onclick="skipPhase()">Skip ›</button>
+    </div>
+  </div>
+
+  <div class="complete" id="complete">
+    <div class="trophy ic" data-icon="award"></div>
+    <h2>Workout Complete!</h2>
+    <div class="sub">Great work today</div>
+    <div class="comp-grid">
+      <div class="c"><div class="e ic" data-icon="clock"></div><div class="n" id="c-min">—</div><div class="l">Minutes</div></div>
+      <div class="c"><div class="e ic" data-icon="flame"></div><div class="n" id="c-cal">—</div><div class="l">Calories</div></div>
+      <div class="c"><div class="e ic" data-icon="repeat"></div><div class="n" id="c-rounds">—</div><div class="l">Rounds</div></div>
+      <div class="c"><div class="e ic" data-icon="dumbbell"></div><div class="n" id="c-ex">—</div><div class="l">Exercises</div></div>
+    </div>
+    <button class="btn" style="max-width:320px;width:100%;margin:0" onclick="finishComplete()">Done</button>
+  </div>
+
+  <div class="modal" id="add-modal" onclick="if(event.target===this)closeAddToPlan()">
+    <div class="modal-card">
+      <div class="grab"></div>
+      <h3 id="add-title">Add to Monday</h3>
+      <div class="modal-list" id="add-list"></div>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav">
+    <button class="on" data-p="p-home" onclick="go('p-home')"><span class="ni ic" data-icon="home"></span>Home</button>
+    <button data-p="p-planner" onclick="go('p-planner')"><span class="ni ic" data-icon="calendar"></span>Planner</button>
+    <button data-p="p-saved" onclick="go('p-saved')"><span class="ni ic" data-icon="bookmark"></span>Saved</button>
+    <button data-p="p-sync" onclick="go('p-sync')"><span class="ni ic" data-icon="users"></span>Sync</button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const ICONS={
+  user:'<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  home:'<svg viewBox="0 0 24 24"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg>',
+  calendar:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>',
+  bookmark:'<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z"/></svg>',
+  users:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11"/></svg>',
+  settings:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>',
+  dumbbell:'<svg viewBox="0 0 24 24"><path d="M6.5 6.5 17.5 17.5M4 7v10M7 4v16M17 4v16M20 7v10M2 10v4M22 10v4"/></svg>',
+  activity:'<svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+  flame:'<svg viewBox="0 0 24 24"><path d="M12 2s4 4 4 8a4 4 0 0 1-8 0c0-1 .5-2 .5-2S6 10 6 14a6 6 0 0 0 12 0c0-5-6-12-6-12Z"/></svg>',
+  zap:'<svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7Z"/></svg>',
+  'chevron-left':'<svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg>',
+  award:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.9 7 22l5-3 5 3-1.2-8.1"/></svg>',
+  help:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>',
+  info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  repeat:'<svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+function paintIcons(root){(root||document).querySelectorAll('.ic[data-icon]').forEach(el=>{if(!el.dataset.painted){el.innerHTML=ICONS[el.dataset.icon]||'';el.dataset.painted='1'}})}
+function icon(name){return `<span class="ic">${ICONS[name]||''}</span>`}
+paintIcons();
+
+const ICAT={Strength:"dumbbell",Cardio:"activity",Core:"zap","Full Body":"flame"};
+const GRAD={Strength:"linear-gradient(135deg,#fa2d48,#7a0f1f)",Cardio:"linear-gradient(135deg,#00e5ff,#0a4d8c)",Core:"linear-gradient(135deg,#a3fa00,#3a6b00)","Full Body":"linear-gradient(135deg,#fbbf24,#92500a)"};
+const BAR={Strength:"var(--move)",Cardio:"var(--stand)",Core:"var(--exercise)","Full Body":"var(--int)"};
+
+const MUSCLE_EX={
+  Chest:["Push-ups","Incline Push-ups","Chest Press","Chest Fly","Diamond Push-ups","Floor Press"],
+  Shoulder:["Pike Push-ups","Shoulder Press","Lateral Raise","Front Raise","Arnold Press","Upright Row"],
+  Triceps:["Tricep Dips","Close-Grip Push-ups","Overhead Extension","Tricep Kickback","Skull Crushers"],
+  Core:["Plank","Bicycle Crunches","Russian Twists","Leg Raises","Hollow Hold","V-Ups","Dead Bug"],
+  Back:["Bent-Over Row","Superman Hold","Reverse Fly","Pull-ups","Renegade Row","Good Mornings"],
+  Biceps:["Bicep Curl","Hammer Curl","Chin-ups","Concentration Curl","Zottman Curl"],
+  Legs:["Squats","Lunges","Glute Bridges","Romanian Deadlift","Calf Raises","Bulgarian Split Squat","Wall Sit"]
+};
+const EMOM_EX={
+  "Full Body":["Burpees","Squat to Press","Bear Crawl","Thrusters","Mountain Climbers","Jump Squats","Plank Jacks"],
+  Cardio:["High Knees","Jumping Jacks","Burpees","Mountain Climbers","Skaters","Butt Kicks","Tuck Jumps"],
+  Core:["Plank","Bicycle Crunches","Russian Twists","Leg Raises","Hollow Hold","Sit-ups","Flutter Kicks"],
+  Strength:["Push-ups","Squats","Lunges","Pike Push-ups","Glute Bridges","Tricep Dips","Superman Hold"]
+};
+
+const PROGRAMS=[
+  {id:"emom-foundation",name:"EMOM Foundation",cat:"Full Body",group:"EMOM",weeks:"4 weeks · 12 sessions",min:20,rounds:4},
+  {id:"cardio-shred",name:"Cardio Shred",cat:"Cardio",group:"EMOM",weeks:"3 weeks · 15 sessions",min:18,rounds:4},
+  {id:"core-power",name:"Core Power",cat:"Core",group:"EMOM",weeks:"2 weeks · 10 sessions",min:12,rounds:3},
+  {id:"get-strong",name:"Get Strong",cat:"Strength",group:"EMOM",weeks:"6 weeks · 18 sessions",min:24,rounds:5}
+];
+const QUICK=[
+  {id:"bodyweight-blast",name:"Bodyweight Blast",cat:"Full Body",group:"EMOM",min:20,rounds:4},
+  {id:"core-crusher",name:"Core Crusher",cat:"Core",group:"EMOM",min:10,rounds:3},
+  {id:"cardio-spike",name:"Cardio Spike",cat:"Cardio",group:"Endurance",min:12,rounds:3},
+  {id:"power-15",name:"Power 15",cat:"Strength",group:"EMOM",min:15,rounds:3}
+];
+const ENDURANCE=[
+  {id:"hiit-blast",name:"HIIT Workouts",cat:"Cardio",group:"Endurance",sub:"Short, max-effort intervals",min:15,rounds:4},
+  {id:"cardio-steady",name:"Cardio Workouts",cat:"Cardio",group:"Endurance",sub:"Steady-state conditioning",min:25,rounds:5}
+];
+
+const KEY='emomfit-v1';
+const DEFAULTS={
+  profile:{name:"",level:"Intermediate",goal:"Build Muscle",units:"Metric (kg)"},
+  settings:{dur:60,rest:15,circ:3,sound:true,vibrate:true,countdown:true,wakelock:true},
+  saved:[],plan:{},stats:{workouts:0,calories:0,streak:0,lastDay:null}
+};
+let DB;
+function load(){
+  try{const raw=localStorage.getItem(KEY);DB=raw?JSON.parse(raw):JSON.parse(JSON.stringify(DEFAULTS));}
+  catch(e){DB=JSON.parse(JSON.stringify(DEFAULTS));}
+  for(const k in DEFAULTS){if(DB[k]===undefined)DB[k]=JSON.parse(JSON.stringify(DEFAULTS[k]));}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(DB));}catch(e){}}
+load();
+
+function go(id){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const homeSub=['p-strength','p-endurance','p-emom','p-selector','p-profile','p-settings'];
+  const tab=homeSub.includes(id)?'p-home':id;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===tab));
+  document.getElementById('scroll').scrollTop=0;
+}
+
+function bkMark(w){return isSaved(w)?'on':''}
+const emomEl=document.getElementById('emom-list');
+PROGRAMS.forEach(p=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<div class="badge" style="background:${GRAD[p.cat]}">${icon(ICAT[p.cat])}</div><div class="info"><h4>${p.name}</h4><div class="meta">${p.weeks}</div></div><div class="bk ${bkMark(p)}" data-id="${p.id}">${icon('bookmark')}</div>`;
+  r.querySelector('.bk').onclick=(e)=>{e.stopPropagation();toggleSave(p);refreshBookmarks();};
+  r.onclick=()=>openWorkout(p);
+  emomEl.appendChild(r);
+});
+const endEl=document.getElementById('endurance-list');
+ENDURANCE.forEach(p=>{
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML=`<div class="badge" style="background:${GRAD[p.cat]}">${icon(p.id.includes('hiit')?'zap':'activity')}</div><div class="info"><h4>${p.name}</h4><div class="meta">${p.sub}</div></div><div class="bk ${bkMark(p)}" data-id="${p.id}">${icon('bookmark')}</div>`;
+  r.querySelector('.bk').onclick=(e)=>{e.stopPropagation();toggleSave(p);refreshBookmarks();};
+  r.onclick=()=>openWorkout(p);
+  endEl.appendChild(r);
+});
+const quickEl=document.getElementById('quick');
+QUICK.forEach(q=>{
+  const d=document.createElement('div');d.className='qcard';
+  d.innerHTML=`<div class="glow" style="background:${BAR[q.cat]}"></div><div class="qe">${icon(ICAT[q.cat])}</div><div><h4>${q.name}</h4><div class="meta">${q.cat} · ${q.min} min</div></div>`;
+  d.onclick=()=>openWorkout(q);
+  quickEl.appendChild(d);
+});
+paintIcons();
+
+function refreshBookmarks(){
+  const all=[...PROGRAMS,...ENDURANCE,...QUICK];
+  document.querySelectorAll('.bk[data-id]').forEach(b=>{
+    const w=all.find(x=>x.id===b.dataset.id);
+    b.classList.toggle('on',w&&isSaved(w));
+  });
+}
+
+function isSaved(w){return DB.saved.some(s=>s.id===w.id)}
+function toggleSave(w){
+  if(isSaved(w)){DB.saved=DB.saved.filter(s=>s.id!==w.id);toast('Removed from Saved');}
+  else{DB.saved.push({id:w.id,name:w.name,cat:w.cat,group:w.group||'EMOM',meta:(w.weeks||((w.cat)+' · '+(w.min||'')+' min'))});toast('Saved');}
+  save();renderSaved();
+}
+let savedFilter='All';
+function renderSaved(){
+  const el=document.getElementById('saved-list');el.innerHTML='';
+  const items=DB.saved.filter(s=>savedFilter==='All'||s.group===savedFilter);
+  if(!items.length){el.innerHTML=`<div class="empty"><div class="e">${icon('bookmark')}</div><p>Nothing saved yet.<br>Tap the heart on any workout to save it.</p></div>`;paintIcons(el);return;}
+  items.forEach(s=>{
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<div class="badge" style="background:${GRAD[s.cat]||GRAD['Full Body']}">${icon(ICAT[s.cat]||'flame')}</div><div class="info"><h4>${s.name}</h4><div class="meta">${s.meta}</div></div><div class="bk on">${icon('bookmark')}</div>`;
+    r.querySelector('.bk').onclick=(e)=>{e.stopPropagation();toggleSave(s);refreshBookmarks();};
+    const full=[...PROGRAMS,...ENDURANCE,...QUICK].find(x=>x.id===s.id)||s;
+    r.onclick=()=>openWorkout(full);
+    el.appendChild(r);
+  });
+  paintIcons(el);
+}
+document.getElementById('saved-seg').addEventListener('click',e=>{
+  const s=e.target.closest('.s');if(!s)return;
+  document.querySelectorAll('#saved-seg .s').forEach(x=>x.classList.remove('on'));
+  s.classList.add('on');savedFilter=s.dataset.f;renderSaved();
+});
+renderSaved();
+
+let selType='Supersets',pickedEq=new Set(),pickedMu=new Set();
+function openSelector(type){
+  selType=type;pickedEq.clear();pickedMu.clear();
+  document.getElementById('sel-title').textContent=type;
+  document.getElementById('sel-crumb').textContent='Home / Strength / '+type;
+  document.querySelectorAll('#equip .sel,#muscle .sel').forEach(x=>x.classList.remove('on'));
+  updateSelBtn();go('p-selector');
+}
+document.getElementById('equip').addEventListener('click',e=>{const s=e.target.closest('.sel');if(!s)return;s.classList.toggle('on');s.classList.contains('on')?pickedEq.add(s.dataset.e):pickedEq.delete(s.dataset.e);updateSelBtn();});
+document.getElementById('muscle').addEventListener('click',e=>{const s=e.target.closest('.sel');if(!s)return;s.classList.toggle('on');s.classList.contains('on')?pickedMu.add(s.dataset.m):pickedMu.delete(s.dataset.m);updateSelBtn();});
+function updateSelBtn(){
+  document.getElementById('eq-count').textContent=pickedEq.size?pickedEq.size+' selected':'None selected';
+  document.getElementById('mu-count').textContent=pickedMu.size?pickedMu.size+' selected':'None selected';
+  const btn=document.getElementById('gen-btn');const ready=pickedEq.size>0&&pickedMu.size>0;
+  btn.disabled=!ready;btn.textContent=ready?'Generate '+selType+' Workout':'Select equipment & muscles';
+}
+function pickN(arr,n){const p=[...arr],out=[];while(out.length<n&&p.length)out.push(p.splice(Math.floor(Math.random()*p.length),1)[0]);return out;}
+function genStrength(){
+  const muscles=[...pickedMu];
+  const perMuscle=selType==='Supersets'?2:Math.max(2,Math.ceil(6/muscles.length));
+  let exercises=[];
+  muscles.forEach(m=>{exercises.push(...pickN(MUSCLE_EX[m],perMuscle));});
+  exercises=exercises.slice(0,8);
+  const rounds=DB.settings.circ;
+  const min=Math.round((DB.settings.dur+DB.settings.rest)*exercises.length*rounds/60);
+  openWorkout({
+    id:'gen-'+Date.now(),name:selType+' · '+muscles.join('/'),cat:'Strength',group:'Strength',
+    min,rounds,exercises,subline:`${selType} · ${[...pickedEq].join(', ')} · ${muscles.join(', ')}`
+  });
+}
+
+let current=null;
+function buildExercises(w){
+  if(w.exercises)return w.exercises;
+  const pool=EMOM_EX[w.cat]||EMOM_EX['Full Body'];
+  const count=Math.max(4,Math.min(8,Math.round((w.min||15)/3)));
+  return pickN(pool,count);
+}
+function openWorkout(w){
+  const exercises=buildExercises(w);
+  const rounds=w.rounds||DB.settings.circ;
+  const min=w.min||Math.round((DB.settings.dur+DB.settings.rest)*exercises.length*rounds/60);
+  const mult={Beginner:0.8,Intermediate:1,Advanced:1.2}[DB.profile.level]||1;
+  const cal=Math.round(min*9*mult);
+  current={...w,exercises,rounds,min,cal};
+  document.getElementById('hero').style.background=GRAD[w.cat]||GRAD['Full Body'];
+  const he=document.getElementById('hero-emoji');he.dataset.painted='';he.dataset.icon=ICAT[w.cat]||'flame';
+  document.getElementById('hero-title').textContent=w.name;
+  document.getElementById('hero-sub').textContent=w.subline||`${w.cat} · EMOM · ${exercises.length} moves`;
+  document.getElementById('st-min').textContent=min;
+  document.getElementById('st-rounds').textContent=rounds;
+  document.getElementById('st-cal').textContent='~'+cal;
+  const list=document.getElementById('ex-list');list.innerHTML='';
+  exercises.forEach((ex,i)=>{
+    const d=document.createElement('div');d.className='ex-item';
+    d.innerHTML=`<div class="num">${String(i+1).padStart(2,'0')}</div><div class="nm">${ex}</div><div class="dur">${DB.settings.dur}s</div>`;
+    list.appendChild(d);
+  });
+  document.getElementById('save-btn').textContent=isSaved(w)?'♥ Saved':'♡ Save';
+  paintIcons();
+  document.getElementById('sheet').classList.add('active');
+}
+function closeSheet(){document.getElementById('sheet').classList.remove('active')}
+function saveCurrent(){if(!current)return;toggleSave(current);document.getElementById('save-btn').textContent=isSaved(current)?'♥ Saved':'♡ Save';refreshBookmarks();}
+
+let timerState=null,interval=null,paused=false,wakeLock=null;
+const TR=128,TC=2*Math.PI*TR;
+document.getElementById('t-ring').style.strokeDasharray=TC;
+function beep(freq=880,dur=0.12){
+  if(!DB.settings.sound)return;
+  try{const ctx=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());
+    const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);
+    o.frequency.value=freq;o.type='sine';g.gain.setValueAtTime(.25,ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);o.start();o.stop(ctx.currentTime+dur);}catch(e){}
+}
+function buzz(ms=60){if(DB.settings.vibrate&&navigator.vibrate)navigator.vibrate(ms);}
+async function reqWake(){if(DB.settings.wakelock&&'wakeLock'in navigator){try{wakeLock=await navigator.wakeLock.request('screen');}catch(e){}}}
+function relWake(){if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}}
+
+function buildPhases(){
+  const ph=[{type:"ready",label:"GET READY",sec:5,ex:"Get Ready",next:current.exercises[0]}];
+  for(let r=0;r<current.rounds;r++){
+    current.exercises.forEach((ex,i)=>{
+      const last=r===current.rounds-1&&i===current.exercises.length-1;
+      const next=i<current.exercises.length-1?current.exercises[i+1]:(r<current.rounds-1?current.exercises[0]:"Finish");
+      ph.push({type:"work",label:`ROUND ${r+1}/${current.rounds}`,sec:DB.settings.dur,ex,next});
+      if(DB.settings.rest>0&&!last)ph.push({type:"rest",label:"REST",sec:DB.settings.rest,ex:"Rest",next});
+    });
+  }
+  return ph;
+}
+function startWorkout(){
+  closeSheet();
+  timerState={phases:buildPhases(),idx:0,remaining:0,doneCount:0,elapsed:0};
+  document.getElementById('timer').classList.add('active');
+  reqWake();loadPhase();paused=false;
+  interval=setInterval(tick,1000);
+}
+function loadPhase(){
+  const p=timerState.phases[timerState.idx];
+  timerState.remaining=p.sec;
+  const t=document.getElementById('timer');
+  t.style.background=p.type==="work"?(GRAD[current.cat]||GRAD['Full Body']):p.type==="rest"?"linear-gradient(160deg,#0a4d6e,#02232f)":"linear-gradient(160deg,#1c1c21,#0a0a0c)";
+  document.getElementById('t-phase').textContent=p.label;
+  document.getElementById('t-ex').textContent=p.ex;
+  document.getElementById('t-next').textContent=p.next||"—";
+  document.getElementById('t-done').textContent=timerState.doneCount;
+  if(p.type==='work'){beep(660);buzz(80);}
+  renderTimer();
+}
+function renderTimer(){
+  const p=timerState.phases[timerState.idx];
+  document.getElementById('t-count').textContent=String(timerState.remaining).padStart(2,'0');
+  document.getElementById('t-ring').style.strokeDashoffset=TC*(1-timerState.remaining/p.sec);
+}
+function tick(){
+  if(paused)return;
+  timerState.remaining--;timerState.elapsed++;
+  if(timerState.remaining>0&&timerState.remaining<=3&&DB.settings.countdown)beep(440,.08);
+  if(timerState.remaining<=0){
+    if(timerState.phases[timerState.idx].type==="work")timerState.doneCount++;
+    advance();
+  }else renderTimer();
+}
+function advance(){timerState.idx++;if(timerState.idx>=timerState.phases.length)return completeWorkout();loadPhase();}
+function skipPhase(){if(timerState.phases[timerState.idx].type==="work")timerState.doneCount++;advance();}
+function togglePause(){paused=!paused;document.getElementById('t-pause').textContent=paused?"Resume":"Pause";}
+function stopTimer(){clearInterval(interval);relWake();document.getElementById('timer').classList.remove('active');}
+function completeWorkout(){
+  clearInterval(interval);relWake();beep(990,.3);buzz([80,40,80]);
+  document.getElementById('timer').classList.remove('active');
+  const mins=Math.max(1,Math.round(timerState.elapsed/60));
+  document.getElementById('c-min').textContent=mins;
+  document.getElementById('c-cal').textContent=current.cal;
+  document.getElementById('c-rounds').textContent=current.rounds;
+  document.getElementById('c-ex').textContent=timerState.doneCount;
+  DB.stats.workouts++;DB.stats.calories+=current.cal;
+  const today=new Date().toDateString();
+  if(DB.stats.lastDay!==today){
+    const y=new Date(Date.now()-864e5).toDateString();
+    DB.stats.streak=(DB.stats.lastDay===y)?DB.stats.streak+1:1;
+    DB.stats.lastDay=today;
+  }
+  save();renderProfile();paintIcons();
+  document.getElementById('complete').classList.add('active');
+}
+function finishComplete(){document.getElementById('complete').classList.remove('active');go('p-home');}
+
+function renderProfile(){
+  const p=DB.profile;
+  const nm=p.name||'Athlete';
+  document.getElementById('prof-name').textContent=nm;
+  document.getElementById('prof-avatar').textContent=(nm[0]||'A').toUpperCase();
+  document.getElementById('prof-sub').textContent=`${p.level} · Goal: ${p.goal}`;
+  document.getElementById('name-input').value=p.name;
+  document.getElementById('you-av').textContent=(nm[0]||'A').toUpperCase();
+  document.getElementById('you-nm').textContent=nm+' (Host)';
+  ['level','goal','units'].forEach(g=>{
+    const val=g==='level'?p.level:g==='goal'?p.goal:p.units;
+    document.querySelectorAll('#'+g+' .sel').forEach(s=>{
+      const d=s.dataset.l||s.dataset.g||s.dataset.u;
+      s.classList.toggle('on',d===val);
+    });
+  });
+  document.getElementById('stat-workouts').textContent=DB.stats.workouts;
+  document.getElementById('stat-streak').textContent=DB.stats.streak;
+  const c=DB.stats.calories;document.getElementById('stat-cal').textContent=c>=1000?(c/1000).toFixed(1)+'k':c;
+}
+document.getElementById('name-input').addEventListener('input',e=>{DB.profile.name=e.target.value;save();renderProfile();});
+[['level','l'],['goal','g'],['units','u']].forEach(([id,attr])=>{
+  document.getElementById(id).addEventListener('click',e=>{
+    const s=e.target.closest('.sel');if(!s)return;
+    const val=s.dataset[attr];
+    if(id==='level')DB.profile.level=val;else if(id==='goal')DB.profile.goal=val;else DB.profile.units=val;
+    save();renderProfile();
+  });
+});
+renderProfile();
+
+[['dur','dur-v','s'],['rest','rest-v','s'],['circ','circ-v','']].forEach(([id,vid,suf])=>{
+  const s=document.getElementById(id);
+  s.value=DB.settings[id];
+  document.getElementById(vid).textContent=s.value+suf;
+  s.addEventListener('input',()=>{document.getElementById(vid).textContent=s.value+suf;DB.settings[id]=+s.value;save();});
+});
+document.querySelectorAll('.switch[data-pref]').forEach(sw=>{
+  sw.classList.toggle('on',!!DB.settings[sw.dataset.pref]);
+  sw.addEventListener('click',()=>{sw.classList.toggle('on');DB.settings[sw.dataset.pref]=sw.classList.contains('on');save();});
+});
+function resetAll(){
+  if(confirm('Reset all data? This clears your profile, saved workouts, planner, and stats.')){
+    DB=JSON.parse(JSON.stringify(DEFAULTS));save();location.reload();
+  }
+}
+
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const DAYFULL=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const todayIdx=(new Date().getDay()+6)%7;
+let selDay=todayIdx;
+function weekDates(){
+  const now=new Date();const monday=new Date(now);monday.setDate(now.getDate()-todayIdx);
+  return DAYS.map((_,i)=>{const d=new Date(monday);d.setDate(monday.getDate()+i);return d.getDate();});
+}
+const dates=weekDates();
+const weekEl=document.getElementById('week');
+function renderWeek(){
+  weekEl.innerHTML='';
+  DAYS.forEach((d,i)=>{
+    const c=document.createElement('div');c.className='day'+(i===todayIdx?' today':'')+(i===selDay?' on':'');
+    const has=DB.plan[i]&&DB.plan[i].length;
+    c.innerHTML=`<div class="dn">${d}</div><div class="dd">${dates[i]}</div>${has?'<div class="pip"></div>':''}`;
+    c.onclick=()=>{selDay=i;renderWeek();renderPlan();};
+    weekEl.appendChild(c);
+  });
+}
+function renderPlan(){
+  document.getElementById('plan-day').textContent=DAYFULL[selDay];
+  const body=document.getElementById('plan-body');body.innerHTML='';
+  const items=DB.plan[selDay]||[];
+  if(!items.length){body.innerHTML=`<div class="empty"><div class="e">${icon('calendar')}</div><p>No workouts planned.<br>Tap “+ Add Workout” to schedule one.</p></div>`;paintIcons(body);return;}
+  items.forEach((it,idx)=>{
+    const d=document.createElement('div');d.className='plan-item';
+    d.innerHTML=`<div class="tline"></div><div class="info"><h4>${it.name}</h4><div class="meta">${it.meta}</div></div><div class="x">✕</div>`;
+    d.querySelector('.x').onclick=()=>{DB.plan[selDay].splice(idx,1);if(!DB.plan[selDay].length)delete DB.plan[selDay];save();renderWeek();renderPlan();};
+    body.appendChild(d);
+  });
+}
+renderWeek();renderPlan();
+
+function openAddToPlan(){
+  document.getElementById('add-title').textContent='Add to '+DAYFULL[selDay];
+  const list=document.getElementById('add-list');list.innerHTML='';
+  const all=[...QUICK,...PROGRAMS,...ENDURANCE];
+  all.forEach(w=>{
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<div class="badge" style="background:${GRAD[w.cat]}">${icon(ICAT[w.cat])}</div><div class="info"><h4>${w.name}</h4><div class="meta">${w.cat} · ${w.min} min</div></div><div class="chev">${icon('plus')}</div>`;
+    r.onclick=()=>{
+      if(!DB.plan[selDay])DB.plan[selDay]=[];
+      DB.plan[selDay].push({name:w.name,meta:`${w.group} · ${w.cat} · ${w.min} min`});
+      save();renderWeek();renderPlan();closeAddToPlan();toast('Added to '+DAYFULL[selDay]);
+    };
+    list.appendChild(r);
+  });
+  paintIcons(list);
+  document.getElementById('add-modal').classList.add('active');
+}
+function closeAddToPlan(){document.getElementById('add-modal').classList.remove('active')}
+
+let toastT;
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}
+</script>
+</body>
+</html>

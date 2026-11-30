@@ -1,0 +1,463 @@
+// Animated exercise demos: an original side-view figure drawn in SVG.
+// World coords: x forward, y up from the floor. Angles are measured from "straight down"
+// (0 = down, 90 = forward, 180 = up, -90 = backward).
+(function (global) {
+  const L = { torso: 48, neck: 7, head: 9.5, ua: 26, fa: 24, th: 36, sh: 36, foot: 11 };
+  const W = { torso: 15, th: 11, sh: 9, ua: 9, fa: 8, foot: 6 };
+  const COL = { near: '#e9e9ee', far: '#6c6c77', hl: '#ff5fa2', hlFar: '#a8416f', prop: '#3a3a44', propLine: '#55555f', ground: '#2c2c33' };
+  const rad = (d) => d * Math.PI / 180;
+  const dir = (a) => [Math.sin(rad(a)), -Math.cos(rad(a))];
+  const add = (p, a, len) => { const d = dir(a); return [p[0] + d[0] * len, p[1] + d[1] * len]; };
+
+  // Two-bone IK. bend: 'f' forward (+x), 'b' back, 'u' up, 'd' down.
+  function ik(o, t, a, b, bend) {
+    let dx = t[0] - o[0], dy = t[1] - o[1];
+    let d = Math.hypot(dx, dy);
+    const max = a + b - 0.01;
+    if (d > max) { dx *= max / d; dy *= max / d; d = max; }
+    if (d < 1e-3) d = 1e-3;
+    const base = Math.atan2(dy, dx);
+    const cosA = Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d)));
+    const A = Math.acos(cosA);
+    const j1 = [o[0] + Math.cos(base + A) * a, o[1] + Math.sin(base + A) * a];
+    const j2 = [o[0] + Math.cos(base - A) * a, o[1] + Math.sin(base - A) * a];
+    const end = [o[0] + dx, o[1] + dy];
+    let j;
+    if (bend === 'f') j = j1[0] >= j2[0] ? j1 : j2;
+    else if (bend === 'b') j = j1[0] <= j2[0] ? j1 : j2;
+    else if (bend === 'u') j = j1[1] >= j2[1] ? j1 : j2;
+    else j = j1[1] <= j2[1] ? j1 : j2;
+    return [j, end];
+  }
+
+  function limb(origin, spec, l1, l2, relTo) {
+    if (Array.isArray(spec)) {
+      const r = relTo || 0;
+      const j = add(origin, spec[0] + r, l1);
+      return [j, add(j, spec[1] + r, l2)];
+    }
+    return ik(origin, spec.to, l1, l2, spec.bend || 'f');
+  }
+
+  // Solve a pose into points.
+  function solve(p) {
+    const hip = p.hip;
+    const sh = add(hip, 180 + 0, 0); // placeholder
+    const td = [Math.sin(rad(p.t)), Math.cos(rad(p.t))];
+    const shoulder = [hip[0] + td[0] * L.torso, hip[1] + td[1] * L.torso];
+    const ha = p.h !== undefined ? p.h : p.t;
+    const hd = [Math.sin(rad(ha)), Math.cos(rad(ha))];
+    const head = [shoulder[0] + hd[0] * (L.neck + L.head), shoulder[1] + hd[1] * (L.neck + L.head)];
+    const rel = p.arel ? p.t : 0;
+    const [ne, nh] = limb(shoulder, p.a || [4, 4], L.ua, L.fa, rel);
+    const [fe, fh] = limb(shoulder, p.b || p.a || [-4, -4], L.ua, L.fa, rel);
+    const [nk, na] = limb(hip, p.l || [0, 0], L.th, L.sh);
+    const [fk, fa] = limb(hip, p.r || p.l || [0, 0], L.th, L.sh);
+    const ntoe = add(na, p.lf !== undefined ? p.lf : 90, L.foot);
+    const ftoe = add(fa, p.rf !== undefined ? p.rf : (p.lf !== undefined ? p.lf : 90), L.foot);
+    return { hip, shoulder, head, ne, nh, fe, fh, nk, na, fk, fa, ntoe, ftoe, arch: p.arch || 0 };
+  }
+
+  // Interpolate two pose specs (numbers, arrays and {to:[x,y]} targets).
+  function lerpSpec(a, b, k) {
+    if (typeof a === 'number' && typeof b === 'number') return a + (b - a) * k;
+    if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => lerpSpec(v, b[i], k));
+    if (a && b && typeof a === 'object') {
+      const o = {};
+      for (const key in a) o[key] = key in b ? lerpSpec(a[key], b[key], k) : a[key];
+      return o;
+    }
+    return k < 0.5 ? a : b;
+  }
+  function blend(A, B, k) {
+    const out = {};
+    const keys = new Set([...Object.keys(A), ...Object.keys(B)]);
+    keys.forEach((key) => {
+      if (key in A && key in B) out[key] = lerpSpec(A[key], B[key], k);
+      else out[key] = key in A ? A[key] : B[key];
+    });
+    return out;
+  }
+
+  // ---------- Exercise library ----------
+  const STAND = { hip: [0, 77], t: 2, l: { to: [3, 5], bend: 'f' }, r: { to: [-3, 5], bend: 'f' } };
+  const S = (o) => Object.assign({}, STAND, o);
+
+  const EX = {
+    'chair-squat': {
+      name: 'Chair Squat', hl: ['legs', 'glutes'], props: [{ type: 'chair', x1: -52, x2: -12, seat: 33 }],
+      A: S({ a: [12, 12], b: [8, 8] }),
+      B: S({ hip: [-25, 41], t: 40, a: [86, 86], b: [82, 82] }),
+      cues: ['Feet hip-width, chair behind you', 'Sit hips back until you tap the chair', 'Push through your heels to stand tall'],
+      easier: 'Sit fully down, then stand. Use your hands on your thighs if needed.',
+      muscles: 'Thighs and glutes'
+    },
+    'squat': {
+      name: 'Bodyweight Squat', hl: ['legs', 'glutes'],
+      A: S({ a: [10, 10], b: [6, 6] }),
+      B: S({ hip: [-22, 39], t: 38, a: [88, 88], b: [84, 84] }),
+      cues: ['Feet hip-width, toes slightly out', 'Sit back like there is a chair behind you', 'Chest up, knees follow your toes'],
+      easier: 'Do Chair Squats and only go as low as feels comfortable.',
+      muscles: 'Thighs and glutes'
+    },
+    'glute-bridge': {
+      name: 'Glute Bridge', hl: ['glutes', 'hams'], props: [{ type: 'mat' }],
+      A: { hip: [10, 8], t: -90, h: -90, a: [86, 90], l: { to: [48, 5], bend: 'u' }, lf: 90 },
+      B: { hip: [6, 34], t: -120, h: -95, a: [86, 90], l: { to: [48, 5], bend: 'u' }, lf: 90 },
+      cues: ['Lie on your back, knees bent, feet flat', 'Squeeze your glutes and lift your hips', 'Pause at the top, lower slowly'],
+      easier: 'Lift halfway and hold for 2 seconds each time.',
+      muscles: 'Glutes and hamstrings'
+    },
+    'wall-pushup': {
+      name: 'Wall Push-up', hl: ['arms', 'chest'], props: [{ type: 'wall', x: 85 }], pinHands: true,
+      A: { hip: [18.6, 74.5], t: 15, h: 15, a: [100, 92], l: { to: [0, 5] }, r: { to: [-2, 5] } },
+      B: { hip: [33.8, 68.6], t: 28, h: 28, a: [100, 92], l: { to: [0, 5] }, r: { to: [-2, 5] } },
+      handBend: 'd',
+      cues: ['Hands on the wall at chest height', 'Keep a straight line from head to heels', 'Bend elbows to bring chest to the wall, then push away'],
+      easier: 'Step your feet closer to the wall.',
+      muscles: 'Chest, shoulders and arms'
+    },
+    'incline-pushup': {
+      name: 'Incline Push-up', hl: ['arms', 'chest'], props: [{ type: 'bench', x1: 56, x2: 104, h: 32 }], pinHands: true,
+      A: { hip: [28.6, 54.5], t: 52, h: 60, a: [8, 4], l: { to: [-28, 10] }, lf: 30 },
+      B: { hip: [35.6, 43.8], t: 62, h: 70, a: [8, 4], l: { to: [-28, 10] }, lf: 30 },
+      handBend: 'b',
+      cues: ['Hands on a sturdy bench or couch edge', 'Body straight like a plank', 'Lower chest toward the edge, push back up'],
+      easier: 'Use a higher surface, like a kitchen bench or the wall.',
+      muscles: 'Chest, shoulders and arms'
+    },
+    'pushup': {
+      name: 'Push-up', hl: ['arms', 'chest'], props: [{ type: 'mat' }], pinHands: true,
+      A: { hip: [4.7, 36.5], t: 68, h: 74, a: [0, 0], l: { to: [-62, 9] }, lf: 25 },
+      B: { hip: [9.6, 18], t: 82, h: 86, a: [0, 0], l: { to: [-62, 9] }, lf: 25 },
+      handBend: 'b',
+      cues: ['Hands under shoulders', 'Brace your tummy, body straight', 'Lower with control, push the floor away'],
+      easier: 'Do Incline Push-ups on a bench, or drop to your knees.',
+      muscles: 'Chest, shoulders and arms'
+    },
+    'knee-plank': {
+      name: 'Knee Plank', hl: ['core'], props: [{ type: 'mat' }], period: 3.6,
+      A: { hip: [4.2, 17.1], t: 72, h: 78, a: [0, 90], l: { to: [-66, 7], bend: 'd' }, lf: -90 },
+      B: { hip: [4.2, 19.1], t: 71, h: 76, a: [0, 90], l: { to: [-66, 7], bend: 'd' }, lf: -90 },
+      cues: ['Elbows under shoulders, knees on the mat', 'Tuck your tailbone, squeeze your tummy', 'Breathe slowly and hold'],
+      easier: 'Hold for 10 to 15 seconds, rest, repeat.',
+      muscles: 'Core'
+    },
+    'plank': {
+      name: 'Plank', hl: ['core'], props: [{ type: 'mat' }], period: 3.6,
+      A: { hip: [0.8, 22.6], t: 79, h: 84, a: [0, 90], l: { to: [-70, 9] }, lf: 20 },
+      B: { hip: [0.8, 24.6], t: 78, h: 82, a: [0, 90], l: { to: [-70, 9] }, lf: 20 },
+      cues: ['Elbows under shoulders, on your toes', 'Body in one straight line', 'Squeeze glutes and tummy, breathe'],
+      easier: 'Drop to a Knee Plank.',
+      muscles: 'Core'
+    },
+    'dead-bug': {
+      name: 'Dead Bug', hl: ['core'], props: [{ type: 'mat' }], period: 3,
+      A: { hip: [20, 10], t: -90, h: -90, a: [180, 180], b: [180, 180], l: [180, 90], r: [180, 90], lf: 180, rf: 180 },
+      B: { hip: [20, 10], t: -90, h: -90, a: [-100, -100], b: [180, 180], l: [180, 90], r: [96, 96], lf: 180, rf: 96 },
+      cues: ['Lie on your back, arms up, knees over hips', 'Lower one arm and the opposite leg slowly', 'Keep your lower back pressed into the floor'],
+      easier: 'Move only the legs, tapping a heel to the floor.',
+      muscles: 'Core'
+    },
+    'bird-dog': {
+      name: 'Bird Dog', hl: ['core', 'glutes'], props: [{ type: 'mat' }], period: 3.2,
+      A: { hip: [-20, 42], t: 73, h: 80, a: [0, 0], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, r: { to: [-56, 7], bend: 'f' }, lf: -90, rf: -90 },
+      B: { hip: [-20, 42], t: 73, h: 84, a: [96, 96], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, r: { to: [-92, 44], bend: 'f' }, lf: -90, rf: -92 },
+      cues: ['Hands under shoulders, knees under hips', 'Reach one arm forward and the opposite leg back', 'Keep hips level, return slowly, swap sides'],
+      easier: 'Slide just the leg back, keep both hands down.',
+      muscles: 'Core, back and glutes'
+    },
+    'good-morning': {
+      name: 'Hip Hinge', hl: ['hams', 'glutes'], period: 2.8,
+      A: S({ arel: true, a: [25, 160], b: [20, 155] }),
+      B: S({ hip: [-19, 71], t: 70, arel: true, a: [25, 160], b: [20, 155] }),
+      cues: ['Hands on chest, soft knees', 'Push your hips back, flat back', 'Squeeze glutes to stand tall'],
+      easier: 'Hinge only a little and keep your hands on your thighs.',
+      muscles: 'Hamstrings and glutes'
+    },
+    'rdl': {
+      name: 'Dumbbell Deadlift', hl: ['hams', 'glutes'], props: [{ type: 'db' }], period: 2.8,
+      A: S({ a: [2, 2], b: [-2, -2] }),
+      B: S({ hip: [-20, 71], t: 70, a: [3, 3], b: [0, 0] }),
+      cues: ['Hold weights in front of your thighs', 'Push hips back, slide weights down your legs', 'Flat back, stand up by squeezing glutes'],
+      easier: 'Use water bottles or no weight at all.',
+      muscles: 'Hamstrings, glutes and back'
+    },
+    'split-squat': {
+      name: 'Split Squat', hl: ['legs', 'glutes'],
+      A: { hip: [-3, 73], t: 2, a: [6, 6], b: [2, 2], l: { to: [30, 5], bend: 'f' }, r: { to: [-38, 9], bend: 'd' }, lf: 90, rf: 30 },
+      B: { hip: [-5, 41], t: 3, a: [8, 8], b: [4, 4], l: { to: [30, 5], bend: 'f' }, r: { to: [-38, 9], bend: 'd' }, lf: 90, rf: 30 },
+      cues: ['One foot forward, one back, on the back toes', 'Lower straight down, both knees bend', 'Push through the front heel to rise'],
+      easier: 'Hold a chair or wall for balance and only go halfway.',
+      muscles: 'Thighs and glutes'
+    },
+    'march': {
+      name: 'March in Place', hl: ['legs'], period: 1.3,
+      A: { hip: [0, 77], t: 2, l: [70, -5], r: [0, 0], lf: 100, rf: 90, a: [-28, -10], b: [35, 80] },
+      B: { hip: [0, 77], t: 2, l: [0, 0], r: [70, -5], lf: 90, rf: 100, a: [35, 80], b: [-28, -10] },
+      cues: ['Stand tall, lift one knee at a time', 'Swing your arms naturally', 'Land softly, keep breathing'],
+      easier: 'Lift your knees lower and go slower.',
+      muscles: 'Legs and heart'
+    },
+    'high-knee-march': {
+      name: 'High-Knee March', hl: ['legs', 'core'], period: 1.1,
+      A: { hip: [0, 77], t: 4, l: [92, 0], r: [0, 0], lf: 100, rf: 90, a: [-35, -20], b: [60, 140] },
+      B: { hip: [0, 77], t: 4, l: [0, 0], r: [92, 0], lf: 90, rf: 100, a: [60, 140], b: [-35, -20] },
+      cues: ['Drive each knee to hip height', 'Pump your arms', 'Stay light on your feet, no jumping'],
+      easier: 'Do a regular March in Place.',
+      muscles: 'Legs, core and heart'
+    },
+    'knee-drive': {
+      name: 'Standing Knee Drive', hl: ['core', 'legs'], period: 1.6,
+      A: { hip: [0, 76], t: -4, h: -2, l: [-24, -30], r: [0, 0], lf: 40, rf: 90, a: [168, 178], b: [163, 175] },
+      B: { hip: [0, 77], t: 14, h: 22, l: [96, 2], r: [0, 0], lf: 100, rf: 90, a: [55, 150], b: [50, 140] },
+      cues: ['Reach both arms up, one foot back', 'Pull elbows down as the knee comes up', 'Step back and repeat, switch sides halfway'],
+      easier: 'Lift the knee lower and keep a hand on a wall.',
+      muscles: 'Core and legs'
+    },
+    'step-up': {
+      name: 'Step-Up', hl: ['legs', 'glutes'], props: [{ type: 'step', x1: 10, x2: 62, h: 24 }], period: 2.4,
+      A: { hip: [0, 77], t: 10, l: { to: [30, 29], bend: 'f' }, r: { to: [-10, 5], bend: 'f' }, a: [-20, -10], b: [25, 50] },
+      B: { hip: [27, 101], t: 3, l: { to: [30, 29], bend: 'f' }, r: { to: [36, 64], bend: 'f' }, rf: 100, a: [25, 50], b: [-20, -10] },
+      cues: ['Place your whole foot on a low step', 'Push through that heel to stand up tall', 'Step down with control, switch legs halfway'],
+      easier: 'Use the bottom stair and hold the rail.',
+      muscles: 'Thighs and glutes'
+    },
+    'shoulder-press': {
+      name: 'Shoulder Press', hl: ['ua'], props: [{ type: 'db' }],
+      A: S({ a: [25, 175], b: [20, 172] }),
+      B: S({ a: [174, 178], b: [170, 176] }),
+      cues: ['Weights at shoulder height', 'Press straight up overhead', 'Lower slowly back to shoulders'],
+      easier: 'Use light weights or water bottles, or sit on a chair.',
+      muscles: 'Shoulders and arms'
+    },
+    'bicep-curl': {
+      name: 'Bicep Curl', hl: ['ua'], props: [{ type: 'db' }],
+      A: S({ a: [4, 6], b: [0, 2] }),
+      B: S({ a: [8, 160], b: [4, 155] }),
+      cues: ['Elbows tucked by your sides', 'Curl the weights up to your shoulders', 'Lower slowly all the way'],
+      easier: 'Use lighter weights or a resistance band.',
+      muscles: 'Biceps'
+    },
+    'row': {
+      name: 'Bent-Over Row', hl: ['back', 'ua'], props: [{ type: 'db' }],
+      A: { hip: [-14, 70], t: 55, h: 62, a: [0, 0], b: [-2, -2], l: { to: [3, 5] }, r: { to: [-3, 5] } },
+      B: { hip: [-14, 70], t: 55, h: 62, a: [-70, 0], b: [-72, -2], l: { to: [3, 5] }, r: { to: [-3, 5] } },
+      cues: ['Hinge forward, flat back, soft knees', 'Pull elbows back toward your hips', 'Squeeze shoulder blades, lower slowly'],
+      easier: 'Rest one hand on a bench and row one arm at a time.',
+      muscles: 'Upper back and arms'
+    },
+    'walk': {
+      name: 'Brisk Walk', hl: ['legs'], period: 1.2,
+      A: { hip: [0, 74], t: 4, l: [25, 10], r: [-20, -35], lf: 100, rf: 50, a: [-25, -12], b: [30, 55] },
+      B: { hip: [0, 74], t: 4, l: [-20, -35], r: [25, 10], lf: 50, rf: 100, a: [30, 55], b: [-25, -12] },
+      cues: ['Walk at a pace where you can talk but not sing', 'Swing your arms', 'Best within 30 minutes after a meal'],
+      easier: 'Walk slower and shorter, then build up.',
+      muscles: 'Legs and heart'
+    },
+    'calf-raise': {
+      name: 'Calf Raise', hl: ['calves'], period: 2,
+      A: { hip: [0, 77], t: 2, l: [0, 0], r: [0, 0], lf: 90, a: [6, 6], b: [2, 2] },
+      B: { hip: [0, 85], t: 2, l: [0, 0], r: [0, 0], lf: 42, a: [6, 6], b: [2, 2] },
+      cues: ['Stand tall, hand on a wall for balance', 'Rise up onto your toes', 'Lower slowly'],
+      easier: 'Hold the wall with both hands.',
+      muscles: 'Calves'
+    },
+    'cat-cow': {
+      name: 'Cat-Cow', hl: ['back'], props: [{ type: 'mat' }], period: 4,
+      A: { hip: [-20, 42], t: 73, h: 30, arch: 10, a: [0, 0], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, lf: -90 },
+      B: { hip: [-20, 42], t: 73, h: 112, arch: -7, a: [0, 0], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, lf: -90 },
+      cues: ['On hands and knees', 'Round your back up and tuck your chin', 'Then drop your belly and look up, slowly'],
+      easier: 'Make the movement smaller, move with your breath.',
+      muscles: 'Back and hips (mobility)'
+    },
+    'childs-pose': {
+      name: "Child's Pose Rock", hl: ['back', 'glutes'], props: [{ type: 'mat' }], period: 5,
+      A: { hip: [-20, 42], t: 73, h: 80, a: [0, 0], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, lf: -90 },
+      B: { hip: [-46, 24], t: 96, h: 94, a: [72, 85], b: [72, 85], l: { to: [-56, 7], bend: 'f' }, lf: -90 },
+      cues: ['Start on hands and knees', 'Sit your hips back toward your heels', 'Reach arms forward, breathe deeply'],
+      easier: 'Put a pillow under your hips or chest.',
+      muscles: 'Back and hips (stretch)'
+    }
+  };
+
+  // Names used elsewhere in the app that share a demo.
+  const ALIAS = {
+    'squats': 'squat', 'squat': 'squat', 'chair squat': 'chair-squat', 'sit-to-stand': 'chair-squat',
+    'glute bridges': 'glute-bridge', 'glute bridge': 'glute-bridge',
+    'push-ups': 'pushup', 'push-up': 'pushup', 'incline push-ups': 'incline-pushup', 'incline push-up': 'incline-pushup',
+    'wall push-up': 'wall-pushup', 'wall push-ups': 'wall-pushup', 'close-grip push-ups': 'pushup',
+    'plank': 'plank', 'knee plank': 'knee-plank', 'dead bug': 'dead-bug', 'bird dog': 'bird-dog',
+    'good mornings': 'good-morning', 'hip hinge': 'good-morning', 'romanian deadlift': 'rdl', 'dumbbell deadlift': 'rdl',
+    'lunges': 'split-squat', 'split squat': 'split-squat', 'bulgarian split squat': 'split-squat',
+    'high knees': 'high-knee-march', 'high-knee march': 'high-knee-march', 'march in place': 'march',
+    'standing knee drive': 'knee-drive', 'step-up': 'step-up', 'step-ups': 'step-up',
+    'shoulder press': 'shoulder-press', 'arnold press': 'shoulder-press', 'bicep curl': 'bicep-curl', 'hammer curl': 'bicep-curl',
+    'bent-over row': 'row', 'renegade row': 'row', 'brisk walk': 'walk', 'after-meal walk': 'walk',
+    'calf raises': 'calf-raise', 'calf raise': 'calf-raise', 'cat-cow': 'cat-cow', "child's pose rock": 'childs-pose'
+  };
+  function keyFor(name) {
+    if (!name) return null;
+    if (EX[name]) return name;
+    return ALIAS[String(name).toLowerCase()] || null;
+  }
+
+  // ---------- Precompute per exercise (pins, bounds) ----------
+  function prepare(ex) {
+    if (ex._ready) return ex;
+    const a = solve(ex.A);
+    if (ex.pinHands) { ex._nh = a.nh.slice(); ex._fh = (a.fh).slice(); }
+    const pts = [];
+    [0, 0.25, 0.5, 0.75, 1].forEach((k) => {
+      const s = frame(ex, k);
+      ['hip', 'shoulder', 'nh', 'fh', 'na', 'fa', 'nk', 'fk', 'ne', 'fe', 'ntoe', 'ftoe'].forEach((n) => pts.push(s[n]));
+      pts.push([s.head[0] - 11, s.head[1] + 11], [s.head[0] + 11, s.head[1] + 11]);
+    });
+    (ex.props || []).forEach((p) => {
+      if (p.type === 'wall') pts.push([p.x + 6, 10]);
+      if (p.type === 'bench' || p.type === 'step') { pts.push([p.x1, 0], [p.x2, p.h]); }
+      if (p.type === 'chair') { pts.push([p.x1, 80], [p.x2, 0]); }
+    });
+    let x1 = Infinity, x2 = -Infinity, y2 = 0;
+    pts.forEach((p) => { x1 = Math.min(x1, p[0]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); });
+    const pad = 14;
+    x1 -= pad; x2 += pad; y2 += pad;
+    let w = x2 - x1, h = y2 + 10;
+    const ratio = 4 / 3;
+    if (w / h < ratio) { const nw = h * ratio; x1 -= (nw - w) / 2; w = nw; }
+    else { h = w / ratio; }
+    ex._vb = [x1, -(h - 10), w, h];
+    ex._ready = true;
+    return ex;
+  }
+
+  function frame(ex, k) {
+    const p = blend(ex.A, ex.B, k);
+    const s = solve(p);
+    if (ex.pinHands && ex._nh) {
+      const bend = ex.handBend || 'b';
+      [s.ne, s.nh] = ik(s.shoulder, ex._nh, L.ua, L.fa, bend);
+      [s.fe, s.fh] = ik(s.shoulder, ex._fh, L.ua, L.fa, bend);
+    }
+    return s;
+  }
+
+  // ---------- Rendering ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    const e = document.createElementNS(NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  const isHl = (ex, part) => {
+    const h = ex.hl || [];
+    if (part === 'th') return h.includes('legs') || h.includes('hams');
+    if (part === 'sh') return h.includes('legs') || h.includes('calves');
+    if (part === 'ua') return h.includes('arms') || h.includes('ua');
+    if (part === 'fa') return h.includes('arms');
+    return false;
+  };
+
+  function drawProps(ex, g) {
+    const vb = ex._vb;
+    (ex.props || []).forEach((p) => {
+      if (p.type === 'mat') el('rect', { x: vb[0] + 10, y: -1, width: vb[2] - 20, height: 4, rx: 2, fill: '#3b2a35' }, g);
+      if (p.type === 'wall') el('rect', { x: p.x, y: -2, width: 8, height: 170, rx: 2, fill: COL.prop }, g);
+      if (p.type === 'bench' || p.type === 'step') {
+        el('rect', { x: p.x1, y: p.h - 7, width: p.x2 - p.x1, height: 7, rx: 3, fill: COL.propLine }, g);
+        el('rect', { x: p.x1 + 3, y: 0, width: p.x2 - p.x1 - 6, height: p.h - 7, rx: 2, fill: COL.prop }, g);
+      }
+      if (p.type === 'chair') {
+        const c = { fill: 'none', stroke: COL.propLine, 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+        el('path', Object.assign({ d: `M${p.x1} 0 L${p.x1} ${p.seat} L${p.x2} ${p.seat} L${p.x2} 0 M${p.x1} ${p.seat} L${p.x1 - 3} ${p.seat + 44}` }, c), g);
+      }
+    });
+  }
+
+  function build(container, key, opts) {
+    const ex = prepare(EX[key]);
+    const vb = ex._vb;
+    const svg = el('svg', { viewBox: vb.join(' '), class: 'fig-svg', 'aria-label': ex.name + ' demo', role: 'img' });
+    el('line', { x1: vb[0], x2: vb[0] + vb[2], y1: 0, y2: 0, stroke: COL.ground, 'stroke-width': 2 }, svg);
+    const g = el('g', { transform: 'scale(1,-1)' }, svg);
+    drawProps(ex, g);
+    const seg = (w, c) => el('line', { 'stroke-width': w, stroke: c, 'stroke-linecap': 'round' }, g);
+    const hlTorso = (ex.hl || []).some((x) => x === 'core' || x === 'back' || x === 'chest');
+    const parts = {
+      fua: seg(W.ua, isHl(ex, 'ua') ? COL.hlFar : COL.far), ffa: seg(W.fa, isHl(ex, 'fa') ? COL.hlFar : COL.far),
+      fth: seg(W.th, isHl(ex, 'th') ? COL.hlFar : COL.far), fsh: seg(W.sh, isHl(ex, 'sh') ? COL.hlFar : COL.far), ffoot: seg(W.foot, COL.far),
+      torso: el('path', { 'stroke-width': W.torso, stroke: COL.near, fill: 'none', 'stroke-linecap': 'round' }, g),
+      torsoHl: hlTorso ? el('path', { 'stroke-width': W.torso - 5, stroke: COL.hl, fill: 'none', 'stroke-linecap': 'round' }, g) : null,
+      glute: (ex.hl || []).includes('glutes') ? el('circle', { r: 8.5, fill: COL.hl }, g) : null,
+      head: el('circle', { r: L.head, fill: COL.near }, g),
+      nth: seg(W.th, isHl(ex, 'th') ? COL.hl : COL.near), nsh: seg(W.sh, isHl(ex, 'sh') ? COL.hl : COL.near), nfoot: seg(W.foot, COL.near),
+      nua: seg(W.ua, isHl(ex, 'ua') ? COL.hl : COL.near), nfa: seg(W.fa, isHl(ex, 'fa') ? COL.hl : COL.near),
+      dbs: (ex.props || []).some((p) => p.type === 'db') ? [el('rect', { width: 16, height: 7, rx: 2, fill: '#8b8b96' }, g), el('rect', { width: 16, height: 7, rx: 2, fill: '#b9b9c4' }, g)] : null
+    };
+    container.innerHTML = '';
+    container.appendChild(svg);
+    const inst = { ex, parts, container, period: (ex.period || 2.6) * 1000, offset: opts && opts.offset || 0 };
+    render(inst, 0);
+    return inst;
+  }
+
+  const setL = (e, a, b) => { e.setAttribute('x1', a[0]); e.setAttribute('y1', a[1]); e.setAttribute('x2', b[0]); e.setAttribute('y2', b[1]); };
+  function render(inst, k) {
+    const s = frame(inst.ex, k), P = inst.parts;
+    setL(P.fua, s.shoulder, s.fe); setL(P.ffa, s.fe, s.fh);
+    setL(P.fth, s.hip, s.fk); setL(P.fsh, s.fk, s.fa); setL(P.ffoot, s.fa, s.ftoe);
+    const dx = s.shoulder[0] - s.hip[0], dy = s.shoulder[1] - s.hip[1], len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const cx = (s.hip[0] + s.shoulder[0]) / 2 + nx * s.arch * 2, cy = (s.hip[1] + s.shoulder[1]) / 2 + ny * s.arch * 2;
+    P.torso.setAttribute('d', `M${s.hip[0]} ${s.hip[1]} Q${cx} ${cy} ${s.shoulder[0]} ${s.shoulder[1]}`);
+    if (P.torsoHl) {
+      const h = inst.ex.hl;
+      let a = 0.18, b = 0.82;
+      if (h.includes('chest') || h.includes('back')) { a = 0.5; b = 0.9; }
+      if (h.includes('core')) { a = 0.15; b = h.includes('back') ? 0.9 : 0.6; }
+      const pt = (u) => [(1 - u) * (1 - u) * s.hip[0] + 2 * (1 - u) * u * cx + u * u * s.shoulder[0], (1 - u) * (1 - u) * s.hip[1] + 2 * (1 - u) * u * cy + u * u * s.shoulder[1]];
+      const p1 = pt(a), pm = pt((a + b) / 2), p2 = pt(b);
+      P.torsoHl.setAttribute('d', `M${p1[0]} ${p1[1]} L${pm[0]} ${pm[1]} L${p2[0]} ${p2[1]}`);
+    }
+    if (P.glute) { P.glute.setAttribute('cx', s.hip[0] - Math.cos(Math.atan2(dy, dx)) * 2); P.glute.setAttribute('cy', s.hip[1] - Math.sin(Math.atan2(dy, dx)) * 2); }
+    P.head.setAttribute('cx', s.head[0]); P.head.setAttribute('cy', s.head[1]);
+    setL(P.nth, s.hip, s.nk); setL(P.nsh, s.nk, s.na); setL(P.nfoot, s.na, s.ntoe);
+    setL(P.nua, s.shoulder, s.ne); setL(P.nfa, s.ne, s.nh);
+    if (P.dbs) {
+      [[P.dbs[0], s.fh], [P.dbs[1], s.nh]].forEach(([r, h]) => { r.setAttribute('x', h[0] - 8); r.setAttribute('y', h[1] - 3.5); });
+    }
+  }
+
+  // One animation loop for every mounted demo.
+  const live = new Set();
+  let raf = null;
+  const reduce = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function loop(ts) {
+    live.forEach((inst) => {
+      if (!inst.container.isConnected) { live.delete(inst); return; }
+      if (inst.paused) return;
+      const ph = ((ts + inst.offset) % inst.period) / inst.period;
+      // ease in-out with a short hold at each end
+      let k = 0.5 - 0.5 * Math.cos(2 * Math.PI * ph);
+      k = Math.min(1, Math.max(0, (k - 0.06) / 0.88));
+      render(inst, k);
+    });
+    raf = live.size ? requestAnimationFrame(loop) : null;
+  }
+
+  function mount(container, name, opts) {
+    const key = keyFor(name);
+    if (!key) return null;
+    const inst = build(container, key, opts);
+    inst.set = (k) => render(inst, k);
+    if (reduce) { render(inst, 1); return inst; }
+    live.add(inst);
+    if (!raf) raf = requestAnimationFrame(loop);
+    return inst;
+  }
+
+  function info(name) { const k = keyFor(name); return k ? EX[k] : null; }
+
+  global.Figures = { mount, has: (n) => !!keyFor(n), info, keyFor, list: () => Object.keys(EX), _frame: (k, t) => frame(prepare(EX[k]), t), _ex: EX };
+})(typeof window !== 'undefined' ? window : globalThis);

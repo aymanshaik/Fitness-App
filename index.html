@@ -22,7 +22,7 @@ if('serviceWorker' in navigator){
   --bg:#0a0a0c;--bg-elev:#141417;--bg-elev2:#1c1c21;--line:#26262c;
   --txt:#f4f4f5;--txt-dim:#8a8a93;--txt-faint:#5a5a62;
   --move:#fa2d48;--exercise:#a3fa00;--stand:#00e5ff;--accent:#fa2d48;
-  --beg:#34d399;--int:#fbbf24;--adv:#fa2d48;--radius:22px;
+  --pm:#ff5fa2;--beg:#34d399;--int:#fbbf24;--adv:#fa2d48;--radius:22px;
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -58,6 +58,51 @@ body{background:var(--bg);color:var(--txt);font-family:'Bricolage Grotesque',san
 .tc-strength{background:linear-gradient(135deg,#fa2d48,#7a0f1f)}
 .tc-endurance{background:linear-gradient(135deg,#00e5ff,#0a4d8c)}
 .tc-emom{background:linear-gradient(135deg,#fbbf24,#92500a)}
+.tc-pmos{background:linear-gradient(135deg,#ff5fa2,#6d1b4f)}
+
+.fig-svg{width:100%;height:100%;display:block}
+.ex-item .thumb{width:72px;height:54px;border-radius:12px;background:var(--bg-elev2);flex-shrink:0;overflow:hidden;cursor:pointer;border:1px solid var(--line)}
+.ex-item .nmw{flex:1;min-width:0}
+.ex-item .nmw.tap{cursor:pointer}
+.ex-item .nmw .nm{display:block}
+.ex-item .how{font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--pm);margin-top:3px;text-transform:uppercase}
+.pm-hero{margin:14px 22px 0;border-radius:var(--radius);padding:22px;background:linear-gradient(140deg,#ff5fa2,#5a1640);border:1px solid rgba(255,255,255,.1);color:#fff}
+.pm-hero .tag{font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+.pm-hero h2{font-size:23px;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.pm-hero ul{list-style:none;margin-top:12px;display:flex;flex-direction:column;gap:9px}
+.pm-hero li{font-size:13px;line-height:1.4;font-weight:500;padding-left:18px;position:relative}
+.pm-hero li::before{content:"";position:absolute;left:2px;top:6px;width:7px;height:7px;border-radius:50%;background:#fff}
+.pm-note{font-size:11.5px;color:rgba(255,255,255,.78);margin-top:14px;line-height:1.45}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:46px;border-radius:12px;background:var(--bg-elev2);border:1px solid var(--line);color:var(--txt);font-size:20px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
+.stepper button:active{transform:scale(.95)}
+.stepper .box{flex:1;display:flex;align-items:center;background:var(--bg-elev2);border:1px solid var(--line);border-radius:12px;padding:0 12px;min-width:0}
+.stepper input{flex:1;min-width:0;width:100%;text-align:center;background:none;border:none;padding:12px 0;color:var(--txt);font-family:'Spline Sans Mono',monospace;font-size:19px;font-weight:600;outline:none}
+.stepper .u{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--txt-dim)}
+.hint{font-size:11.5px;color:var(--txt-faint);margin-top:7px;line-height:1.45;font-weight:500}
+#pm-days .sel.on,#pm-len .sel.on,#pm-stage .sel.on{background:var(--pm);border-color:var(--pm)}
+.sel .rec{font-size:9px;font-family:'Spline Sans Mono',monospace;letter-spacing:.06em;margin-left:5px;opacity:.8}
+.btn.pm{background:var(--pm)}
+.pm-line{font-size:13px;color:var(--txt-dim);line-height:1.5;margin-top:14px;font-weight:500}
+.pm-line b{color:var(--txt)}
+.warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#fcd34d;border-radius:12px;padding:12px;font-size:12.5px;margin-top:12px;line-height:1.45;font-weight:500}
+.row .dtag{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-family:'Spline Sans Mono',monospace;font-size:11px;font-weight:600;flex-shrink:0;background:var(--bg-elev2);color:var(--txt-dim);letter-spacing:.06em}
+.row .dtag.on{background:var(--pm);color:#fff}
+.row.muted{opacity:.7}
+.demo-fig{height:min(240px,34dvh);margin:0 22px;background:var(--bg-elev2);border-radius:18px;border:1px solid var(--line)}
+.demo-body{padding-top:14px}
+.demo-body .mus{display:inline-block;font-size:12px;font-weight:700;color:var(--pm);background:rgba(255,95,162,.12);border-radius:999px;padding:6px 12px}
+.demo-body h5{font-size:13px;font-weight:800;margin:16px 0 8px}
+.demo-body ol{padding-left:20px;display:flex;flex-direction:column;gap:7px}
+.demo-body li{font-size:14px;line-height:1.4;font-weight:500}
+.demo-body p{font-size:13.5px;color:var(--txt-dim);line-height:1.45;font-weight:500}
+.t-demo{width:min(250px,64vw);aspect-ratio:4/3;background:rgba(0,0,0,.38);border-radius:20px;margin-top:12px;position:relative;display:none}
+.t-demo.on{display:block}
+.t-demo .lab{position:absolute;top:9px;left:12px;font-family:'Spline Sans Mono',monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,255,255,.85);z-index:1}
+.ring-wrap svg{width:100%;height:100%}
+.ring-wrap.small{width:170px;height:170px;margin:12px 0}
+.ring-wrap.small .tcount .big{font-size:60px}
+.tcount .big.long{font-size:44px}
 
 .list{padding:0 22px}
 .row{display:flex;align-items:center;gap:14px;background:var(--bg-elev);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer;transition:transform .15s}
@@ -252,6 +297,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       </div>
       <div class="section-h"><h2>Choose Your Training</h2></div>
       <div class="type-list">
+        <div class="type-card tc-pmos" onclick="go('p-pmos')">
+          <span class="tile ic" data-icon="heart"></span><div class="tag">PMOS · formerly PCOS</div><h3>PMOS Fit</h3>
+          <p>Insulin resistance &amp; weight loss · beginner plans with move demos</p>
+        </div>
         <div class="type-card tc-strength" onclick="go('p-strength')">
           <span class="tile ic" data-icon="dumbbell"></span><div class="tag">Build Muscle</div><h3>Strength</h3>
           <p>Supersets &amp; classic splits · pick equipment &amp; muscles</p>
@@ -318,6 +367,44 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="list" id="emom-list" style="margin-top:14px"></div>
     </section>
 
+    <section class="page" id="p-pmos">
+      <div class="sub-head"><button class="back" onclick="go('p-home')"><span class="ic" data-icon="chevron-left"></span></button><h1>PMOS Fit</h1></div>
+      <div class="crumb">Home / PMOS (formerly PCOS)</div>
+      <div class="pm-hero">
+        <div class="tag">Insulin resistance · Weight loss</div>
+        <h2>Train smart for PMOS</h2>
+        <ul>
+          <li><b>Strength training 2 to 3 times a week</b> helps your muscles use blood sugar better.</li>
+          <li><b>A 10 minute walk after meals</b> softens blood sugar spikes.</li>
+          <li><b>Losing 5% of your weight</b> can already improve cycles and insulin sensitivity.</li>
+        </ul>
+        <div class="pm-note">Every move comes with an animated demo, so you always know what to do. This is general guidance, not medical advice. Check with your GP before starting, especially if you take medication for blood sugar.</div>
+      </div>
+      <div class="section-h"><h2 style="font-size:17px">Your Numbers</h2><span class="eyebrow" id="pm-unit-lab">kg · cm</span></div>
+      <div class="set-card">
+        <div class="field"><label class="fl">Current weight</label>
+          <div class="stepper" data-k="cur"><button data-d="-1">−</button><div class="box"><input id="pm-cur" inputmode="decimal"><span class="u" data-u="w">kg</span></div><button data-d="1">+</button></div></div>
+        <div class="field"><label class="fl">Goal weight</label>
+          <div class="stepper" data-k="goal"><button data-d="-1">−</button><div class="box"><input id="pm-goal" inputmode="decimal"><span class="u" data-u="w">kg</span></div><button data-d="1">+</button></div></div>
+        <div class="field"><label class="fl">Height</label>
+          <div class="stepper" data-k="height"><button data-d="-1">−</button><div class="box"><input id="pm-height" inputmode="decimal"><span class="u" data-u="h">cm</span></div><button data-d="1">+</button></div>
+          <div class="hint" id="pm-ht-hint">Used only to check your goal sits in a healthy range.</div></div>
+      </div>
+      <div class="set-card">
+        <div class="field"><label class="fl">Workout days per week</label>
+          <div class="chipwrap" id="pm-days"><div class="sel" data-v="3">3 days</div><div class="sel" data-v="4">4 days</div><div class="sel" data-v="5">5 days</div></div></div>
+        <div class="field"><label class="fl">Session length</label>
+          <div class="chipwrap" id="pm-len"><div class="sel" data-v="15">15 min</div><div class="sel" data-v="20">20 min</div><div class="sel" data-v="30">30 min</div></div></div>
+        <div class="field"><label class="fl">Intensity</label>
+          <div class="chipwrap" id="pm-stage"><div class="sel" data-v="gentle">Gentle Start</div><div class="sel" data-v="foundation">Foundation</div><div class="sel" data-v="build">Build</div></div>
+          <div class="hint" id="pm-stage-desc"></div></div>
+      </div>
+      <button class="btn pm" onclick="pmGenerate()">Generate My Plan</button>
+      <div id="pm-result"></div>
+      <div class="section-h"><h2 style="font-size:17px">PMOS Workouts</h2><span class="eyebrow">Tap to preview</span></div>
+      <div class="list" id="pm-list"></div>
+    </section>
+
     <section class="page" id="p-planner">
       <div class="head"><h1>Weekly Planner</h1><div class="ico" onclick="toast('Showing this week')"><span class="ic" data-icon="calendar"></span></div></div>
       <div class="crumb" id="week-label">This Week</div>
@@ -330,7 +417,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="head"><h1>Saved</h1><div class="ico"><span class="ic" data-icon="bookmark"></span></div></div>
       <div class="seg" id="saved-seg">
         <div class="s on" data-f="All">All</div><div class="s" data-f="Strength">Strength</div>
-        <div class="s" data-f="Endurance">Endurance</div><div class="s" data-f="EMOM">EMOM</div>
+        <div class="s" data-f="Endurance">Endurance</div><div class="s" data-f="EMOM">EMOM</div><div class="s" data-f="PMOS">PMOS</div>
       </div>
       <div class="list" id="saved-list"></div>
     </section>
@@ -361,7 +448,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="profile-top">
         <div class="avatar" id="prof-avatar">A</div>
         <h2 id="prof-name">Athlete</h2>
-        <div class="sub" id="prof-sub">Intermediate · Goal: Build Muscle</div>
+        <div class="sub" id="prof-sub">Beginner · Goal: Lose Fat</div>
       </div>
       <div class="stat3">
         <div class="s"><div class="n" id="stat-workouts">0</div><div class="l">WORKOUTS</div></div>
@@ -373,12 +460,12 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
         <div class="field"><label class="fl">Display Name</label><input class="text" type="text" id="name-input" placeholder="Your name"></div>
         <div class="field"><label class="fl">Fitness Level</label>
           <div class="chipwrap" id="level">
-            <div class="sel" data-l="Beginner">Beginner</div><div class="sel on" data-l="Intermediate">Intermediate</div><div class="sel" data-l="Advanced">Advanced</div>
+            <div class="sel on" data-l="Beginner">Beginner</div><div class="sel" data-l="Intermediate">Intermediate</div><div class="sel" data-l="Advanced">Advanced</div>
           </div>
         </div>
         <div class="field"><label class="fl">Primary Goal</label>
           <div class="chipwrap" id="goal">
-            <div class="sel on" data-g="Build Muscle">Build Muscle</div><div class="sel" data-g="Lose Fat">Lose Fat</div>
+            <div class="sel" data-g="Build Muscle">Build Muscle</div><div class="sel on" data-g="Lose Fat">Lose Fat</div>
             <div class="sel" data-g="Endurance">Endurance</div><div class="sel" data-g="Stay Active">Stay Active</div>
           </div>
         </div>
@@ -401,10 +488,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
       <div class="crumb">Profile / Settings</div>
       <div class="section-h"><h2 style="font-size:17px">Workout Defaults</h2></div>
       <div class="set-card">
-        <div class="label">Interval Duration <span class="v" id="dur-v">60s</span></div>
-        <input type="range" id="dur" min="20" max="90" step="5" value="60">
-        <div class="label" style="margin-top:16px">Rest Between <span class="v" id="rest-v">15s</span></div>
-        <input type="range" id="rest" min="0" max="45" step="5" value="15">
+        <div class="label">Interval Duration <span class="v" id="dur-v">40s</span></div>
+        <input type="range" id="dur" min="20" max="90" step="5" value="40">
+        <div class="label" style="margin-top:16px">Rest Between <span class="v" id="rest-v">20s</span></div>
+        <input type="range" id="rest" min="0" max="45" step="5" value="20">
         <div class="label" style="margin-top:16px">Default Circuits <span class="v" id="circ-v">3</span></div>
         <input type="range" id="circ" min="1" max="8" step="1" value="3">
       </div>
@@ -455,7 +542,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     </div>
     <div class="timer-mid">
       <div class="phase" id="t-phase">GET READY</div>
-      <div class="ring-wrap">
+      <div class="t-demo" id="t-demo"><div class="lab" id="t-demo-lab"></div><div id="t-demo-fig" style="width:100%;height:100%"></div></div>
+      <div class="ring-wrap" id="t-ringwrap">
         <svg width="280" height="280" viewBox="0 0 280 280">
           <circle cx="140" cy="140" r="128" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="14"/>
           <circle id="t-ring" cx="140" cy="140" r="128" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
@@ -493,6 +581,16 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     </div>
   </div>
 
+  <div class="modal" id="demo-modal" onclick="if(event.target===this)closeDemo()">
+    <div class="modal-card" style="max-height:90dvh">
+      <div class="grab"></div>
+      <h3 id="demo-title">Exercise</h3>
+      <div class="demo-fig" id="demo-fig"></div>
+      <div class="modal-list demo-body" id="demo-body"></div>
+      <button class="btn" style="margin-top:14px" onclick="closeDemo()">Got it</button>
+    </div>
+  </div>
+
   <nav class="nav" id="nav">
     <button class="on" data-p="p-home" onclick="go('p-home')"><span class="ni ic" data-icon="home"></span>Home</button>
     <button data-p="p-planner" onclick="go('p-planner')"><span class="ni ic" data-icon="calendar"></span>Planner</button>
@@ -503,6 +601,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <div class="toast" id="toast"></div>
 </div>
 
+<script src="figures.js"></script>
 <script>
 const ICONS={
   user:'<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
@@ -523,15 +622,16 @@ const ICONS={
   info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>',
   clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
   repeat:'<svg viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>',
   plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
 };
 function paintIcons(root){(root||document).querySelectorAll('.ic[data-icon]').forEach(el=>{if(!el.dataset.painted){el.innerHTML=ICONS[el.dataset.icon]||'';el.dataset.painted='1'}})}
 function icon(name){return `<span class="ic">${ICONS[name]||''}</span>`}
 paintIcons();
 
-const ICAT={Strength:"dumbbell",Cardio:"activity",Core:"zap","Full Body":"flame"};
-const GRAD={Strength:"linear-gradient(135deg,#fa2d48,#7a0f1f)",Cardio:"linear-gradient(135deg,#00e5ff,#0a4d8c)",Core:"linear-gradient(135deg,#a3fa00,#3a6b00)","Full Body":"linear-gradient(135deg,#fbbf24,#92500a)"};
-const BAR={Strength:"var(--move)",Cardio:"var(--stand)",Core:"var(--exercise)","Full Body":"var(--int)"};
+const ICAT={Strength:"dumbbell",Cardio:"activity",Core:"zap","Full Body":"flame",PMOS:"heart"};
+const GRAD={Strength:"linear-gradient(135deg,#fa2d48,#7a0f1f)",Cardio:"linear-gradient(135deg,#00e5ff,#0a4d8c)",Core:"linear-gradient(135deg,#a3fa00,#3a6b00)","Full Body":"linear-gradient(135deg,#fbbf24,#92500a)",PMOS:"linear-gradient(135deg,#ff5fa2,#6d1b4f)"};
+const BAR={Strength:"var(--move)",Cardio:"var(--stand)",Core:"var(--exercise)","Full Body":"var(--int)",PMOS:"var(--pm)"};
 
 const MUSCLE_EX={
   Chest:["Push-ups","Incline Push-ups","Chest Press","Chest Fly","Diamond Push-ups","Floor Press"],
@@ -568,8 +668,9 @@ const ENDURANCE=[
 
 const KEY='emomfit-v1';
 const DEFAULTS={
-  profile:{name:"",level:"Intermediate",goal:"Build Muscle",units:"Metric (kg)"},
-  settings:{dur:60,rest:15,circ:3,sound:true,vibrate:true,countdown:true,wakelock:true},
+  profile:{name:"",level:"Beginner",goal:"Lose Fat",units:"Metric (kg)"},
+  settings:{dur:40,rest:20,circ:3,sound:true,vibrate:true,countdown:true,wakelock:true},
+  pmos:{cur:85,goal:72,height:165,days:3,len:20,stage:null,made:false},
   saved:[],plan:{},stats:{workouts:0,calories:0,streak:0,lastDay:null}
 };
 let DB;
@@ -584,7 +685,7 @@ load();
 function go(id){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.getElementById(id).classList.add('active');
-  const homeSub=['p-strength','p-endurance','p-emom','p-selector','p-profile','p-settings'];
+  const homeSub=['p-strength','p-endurance','p-emom','p-selector','p-profile','p-settings','p-pmos'];
   const tab=homeSub.includes(id)?'p-home':id;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===tab));
   document.getElementById('scroll').scrollTop=0;
@@ -617,7 +718,7 @@ QUICK.forEach(q=>{
 paintIcons();
 
 function refreshBookmarks(){
-  const all=[...PROGRAMS,...ENDURANCE,...QUICK];
+  const all=allWorkouts();
   document.querySelectorAll('.bk[data-id]').forEach(b=>{
     const w=all.find(x=>x.id===b.dataset.id);
     b.classList.toggle('on',w&&isSaved(w));
@@ -639,8 +740,7 @@ function renderSaved(){
     const r=document.createElement('div');r.className='row';
     r.innerHTML=`<div class="badge" style="background:${GRAD[s.cat]||GRAD['Full Body']}">${icon(ICAT[s.cat]||'flame')}</div><div class="info"><h4>${s.name}</h4><div class="meta">${s.meta}</div></div><div class="bk on">${icon('bookmark')}</div>`;
     r.querySelector('.bk').onclick=(e)=>{e.stopPropagation();toggleSave(s);refreshBookmarks();};
-    const full=[...PROGRAMS,...ENDURANCE,...QUICK].find(x=>x.id===s.id)||s;
-    r.onclick=()=>openWorkout(full);
+    r.onclick=()=>openWorkout(allWorkouts().find(x=>x.id===s.id)||s);
     el.appendChild(r);
   });
   paintIcons(el);
@@ -695,7 +795,7 @@ function openWorkout(w){
   const rounds=w.rounds||DB.settings.circ;
   const min=w.min||Math.round((DB.settings.dur+DB.settings.rest)*exercises.length*rounds/60);
   const mult={Beginner:0.8,Intermediate:1,Advanced:1.2}[DB.profile.level]||1;
-  const cal=Math.round(min*9*mult);
+  const cal=Math.round(min*(w.kcal||9)*mult);
   current={...w,exercises,rounds,min,cal};
   document.getElementById('hero').style.background=GRAD[w.cat]||GRAD['Full Body'];
   const he=document.getElementById('hero-emoji');he.dataset.painted='';he.dataset.icon=ICAT[w.cat]||'flame';
@@ -705,10 +805,17 @@ function openWorkout(w){
   document.getElementById('st-rounds').textContent=rounds;
   document.getElementById('st-cal').textContent='~'+cal;
   const list=document.getElementById('ex-list');list.innerHTML='';
+  const workSec=w.work||DB.settings.dur;
   exercises.forEach((ex,i)=>{
     const d=document.createElement('div');d.className='ex-item';
-    d.innerHTML=`<div class="num">${String(i+1).padStart(2,'0')}</div><div class="nm">${ex}</div><div class="dur">${DB.settings.dur}s</div>`;
+    const has=window.Figures&&Figures.has(ex);
+    d.innerHTML=`${has?'<div class="thumb"></div>':`<div class="num">${String(i+1).padStart(2,'0')}</div>`}<div class="nmw${has?' tap':''}"><span class="nm">${ex}</span>${has?'<div class="how">Tap to see how</div>':''}</div><div class="dur">${fmtSec(workSec)}</div>`;
     list.appendChild(d);
+    if(has){
+      Figures.mount(d.querySelector('.thumb'),ex,{offset:i*400});
+      d.querySelector('.thumb').onclick=()=>openDemo(ex);
+      d.querySelector('.nmw').onclick=()=>openDemo(ex);
+    }
   });
   document.getElementById('save-btn').textContent=isSaved(w)?'♥ Saved':'♡ Save';
   paintIcons();
@@ -732,13 +839,14 @@ async function reqWake(){if(DB.settings.wakelock&&'wakeLock'in navigator){try{wa
 function relWake(){if(wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}}
 
 function buildPhases(){
-  const ph=[{type:"ready",label:"GET READY",sec:5,ex:"Get Ready",next:current.exercises[0]}];
+  const WS=current.work||DB.settings.dur, RS=current.rest!=null?current.rest:DB.settings.rest;
+  const ph=[{type:"ready",label:"GET READY",sec:10,ex:"Get Ready",next:current.exercises[0]}];
   for(let r=0;r<current.rounds;r++){
     current.exercises.forEach((ex,i)=>{
       const last=r===current.rounds-1&&i===current.exercises.length-1;
       const next=i<current.exercises.length-1?current.exercises[i+1]:(r<current.rounds-1?current.exercises[0]:"Finish");
-      ph.push({type:"work",label:`ROUND ${r+1}/${current.rounds}`,sec:DB.settings.dur,ex,next});
-      if(DB.settings.rest>0&&!last)ph.push({type:"rest",label:"REST",sec:DB.settings.rest,ex:"Rest",next});
+      ph.push({type:"work",label:current.rounds>1?`ROUND ${r+1}/${current.rounds}`:'GO',sec:WS,ex,next});
+      if(RS>0&&!last)ph.push({type:"rest",label:"REST",sec:RS,ex:"Rest",next});
     });
   }
   return ph;
@@ -760,11 +868,14 @@ function loadPhase(){
   document.getElementById('t-next').textContent=p.next||"—";
   document.getElementById('t-done').textContent=timerState.doneCount;
   if(p.type==='work'){beep(660);buzz(80);}
+  showTimerDemo(p);
   renderTimer();
 }
 function renderTimer(){
   const p=timerState.phases[timerState.idx];
-  document.getElementById('t-count').textContent=String(timerState.remaining).padStart(2,'0');
+  const big=document.getElementById('t-count');const rem=timerState.remaining;
+  if(p.sec>=100){big.textContent=Math.floor(rem/60)+':'+String(rem%60).padStart(2,'0');big.classList.add('long');}
+  else{big.textContent=String(rem).padStart(2,'0');big.classList.remove('long');}
   document.getElementById('t-ring').style.strokeDashoffset=TC*(1-timerState.remaining/p.sec);
 }
 function tick(){
@@ -779,7 +890,7 @@ function tick(){
 function advance(){timerState.idx++;if(timerState.idx>=timerState.phases.length)return completeWorkout();loadPhase();}
 function skipPhase(){if(timerState.phases[timerState.idx].type==="work")timerState.doneCount++;advance();}
 function togglePause(){paused=!paused;document.getElementById('t-pause').textContent=paused?"Resume":"Pause";}
-function stopTimer(){clearInterval(interval);relWake();document.getElementById('timer').classList.remove('active');}
+function stopTimer(){clearInterval(interval);relWake();tDemoName=null;document.getElementById('timer').classList.remove('active');}
 function completeWorkout(){
   clearInterval(interval);relWake();beep(990,.3);buzz([80,40,80]);
   document.getElementById('timer').classList.remove('active');
@@ -826,7 +937,7 @@ document.getElementById('name-input').addEventListener('input',e=>{DB.profile.na
     const s=e.target.closest('.sel');if(!s)return;
     const val=s.dataset[attr];
     if(id==='level')DB.profile.level=val;else if(id==='goal')DB.profile.goal=val;else DB.profile.units=val;
-    save();renderProfile();
+    save();renderProfile();if(typeof renderPmos==='function')renderPmos();
   });
 });
 renderProfile();
@@ -884,7 +995,7 @@ renderWeek();renderPlan();
 function openAddToPlan(){
   document.getElementById('add-title').textContent='Add to '+DAYFULL[selDay];
   const list=document.getElementById('add-list');list.innerHTML='';
-  const all=[...QUICK,...PROGRAMS,...ENDURANCE];
+  const all=[...pmAll(),...QUICK,...PROGRAMS,...ENDURANCE];
   all.forEach(w=>{
     const r=document.createElement('div');r.className='row';
     r.innerHTML=`<div class="badge" style="background:${GRAD[w.cat]}">${icon(ICAT[w.cat])}</div><div class="info"><h4>${w.name}</h4><div class="meta">${w.cat} · ${w.min} min</div></div><div class="chev">${icon('plus')}</div>`;
@@ -899,6 +1010,184 @@ function openAddToPlan(){
   document.getElementById('add-modal').classList.add('active');
 }
 function closeAddToPlan(){document.getElementById('add-modal').classList.remove('active')}
+
+function fmtSec(s){return s>=120?Math.round(s/60)+' min':s+'s'}
+
+// ---------- Exercise demos ----------
+function openDemo(name){
+  const info=Figures.info(name);if(!info)return;
+  document.getElementById('demo-title').textContent=info.name;
+  Figures.mount(document.getElementById('demo-fig'),name);
+  document.getElementById('demo-body').innerHTML=`<span class="mus">Works: ${info.muscles}</span>
+    <h5>How to do it</h5><ol>${info.cues.map(c=>`<li>${c}</li>`).join('')}</ol>
+    <h5>Too hard? Try this</h5><p>${info.easier}</p>`;
+  document.getElementById('demo-modal').classList.add('active');
+}
+function closeDemo(){document.getElementById('demo-modal').classList.remove('active');document.getElementById('demo-fig').innerHTML='';}
+
+let tDemoName=null;
+function showTimerDemo(p){
+  const box=document.getElementById('t-demo'),ring=document.getElementById('t-ringwrap');
+  const name=p.type==='work'?p.ex:p.next;
+  const ok=window.Figures&&Figures.has(name);
+  box.classList.toggle('on',ok);ring.classList.toggle('small',ok);
+  if(!ok){tDemoName=null;return;}
+  document.getElementById('t-demo-lab').textContent=p.type==='work'?'':'UP NEXT';
+  if(tDemoName!==name){Figures.mount(document.getElementById('t-demo-fig'),name);tDemoName=name;}
+}
+
+// ---------- PMOS ----------
+const PM_STAGES={
+  gentle:{label:'Gentle Start',work:30,rest:30,desc:'Equal work and rest with joint-friendly moves while your body adapts.'},
+  foundation:{label:'Foundation',work:40,rest:20,desc:'40 seconds on, 20 off. Builds strength and fitness steadily.'},
+  build:{label:'Build',work:45,rest:15,desc:'More work time and harder versions, once the basics feel easy.'}
+};
+const PM_T={
+  a:{id:'pmos-strength-a',name:'Strength A',tag:'Lower body focus',moves:['chair-squat','wall-pushup','glute-bridge','row','dead-bug'],kcal:7},
+  b:{id:'pmos-strength-b',name:'Strength B',tag:'Full body',moves:['split-squat','incline-pushup','good-morning','shoulder-press','bird-dog'],kcal:7},
+  cardio:{id:'pmos-cardio',name:'Low-Impact Cardio',tag:'No jumping',moves:['march','knee-drive','step-up','squat','high-knee-march'],kcal:8},
+  core:{id:'pmos-core',name:'Core & Mobility',tag:'Gentle reset',moves:['cat-cow','bird-dog','dead-bug','knee-plank','childs-pose'],kcal:4},
+  walk:{id:'pmos-walk',name:'After-Meal Walk',tag:'Brisk walk within 30 min of eating',moves:['walk'],kcal:5,fixed:600}
+};
+const PM_SWAP={
+  gentle:{'split-squat':'chair-squat','incline-pushup':'wall-pushup','high-knee-march':'calf-raise','squat':'chair-squat'},
+  foundation:{},
+  build:{'chair-squat':'squat','wall-pushup':'incline-pushup','knee-plank':'plank','march':'high-knee-march','high-knee-march':'step-up'}
+};
+const PM_WEEK={3:{0:'a',2:'cardio',4:'b'},4:{0:'a',1:'cardio',3:'b',5:'core'},5:{0:'a',1:'cardio',2:'core',3:'b',5:'cardio'}};
+const KIND={a:'Strength',b:'Strength',cardio:'Cardio',core:'Core',walk:'Walk'};
+
+function isImp(){return (DB.profile.units||'').startsWith('Imperial')}
+function wOut(kg){return isImp()?Math.round(kg*2.20462):Math.round(kg*2)/2}
+function wIn(v){return isImp()?v/2.20462:v}
+function hOut(cm){return isImp()?Math.round(cm/2.54):Math.round(cm)}
+function hIn(v){return isImp()?v*2.54:v}
+function wTxt(kg){return wOut(Math.abs(kg))+(isImp()?' lb':' kg')}
+
+function pmRecStage(){
+  const P=DB.pmos,pct=(P.cur-P.goal)/P.cur;
+  if(pct>=0.15)return 'gentle';
+  if(pct<0.05&&DB.profile.level!=='Beginner')return 'build';
+  return 'foundation';
+}
+function pmStage(){return DB.pmos.stage||pmRecStage()}
+function pmWorkout(key){
+  const t=PM_T[key],stage=pmStage(),swap=PM_SWAP[stage];
+  const names=t.moves.map(m=>Figures.info(swap[m]||m).name);
+  const base={id:t.id,name:t.name,cat:'PMOS',group:'PMOS',exercises:names,kcal:t.kcal,kind:KIND[key]};
+  if(t.fixed)return {...base,rounds:1,work:t.fixed,rest:0,min:Math.round(t.fixed/60),subline:t.tag};
+  const st=PM_STAGES[stage],per=names.length*(st.work+st.rest);
+  const rounds=Math.max(1,Math.min(6,Math.round(DB.pmos.len*60/per)));
+  return {...base,rounds,work:st.work,rest:st.rest,min:Math.round(rounds*per/60),
+    subline:`${t.tag} · ${st.work}s on, ${st.rest}s rest · ${names.length} moves`};
+}
+function pmAll(){return Object.keys(PM_T).map(pmWorkout)}
+function allWorkouts(){return [...PROGRAMS,...ENDURANCE,...QUICK,...pmAll()]}
+
+function pmRenderInputs(){
+  const P=DB.pmos;
+  document.getElementById('pm-cur').value=wOut(P.cur);
+  document.getElementById('pm-goal').value=wOut(P.goal);
+  document.getElementById('pm-height').value=hOut(P.height);
+  document.querySelectorAll('#p-pmos .u[data-u=w]').forEach(u=>u.textContent=isImp()?'lb':'kg');
+  document.querySelectorAll('#p-pmos .u[data-u=h]').forEach(u=>u.textContent=isImp()?'in':'cm');
+  document.getElementById('pm-unit-lab').textContent=isImp()?'lb · in':'kg · cm';
+  if(isImp()){const t=Math.round(P.height/2.54);document.getElementById('pm-ht-hint').textContent=`${Math.floor(t/12)}′${t%12}″ · used only to check your goal sits in a healthy range.`;}
+  else document.getElementById('pm-ht-hint').textContent='Used only to check your goal sits in a healthy range.';
+  document.querySelectorAll('#pm-days .sel').forEach(s=>s.classList.toggle('on',+s.dataset.v===P.days));
+  document.querySelectorAll('#pm-len .sel').forEach(s=>s.classList.toggle('on',+s.dataset.v===P.len));
+  const rec=pmRecStage(),cur=pmStage();
+  document.querySelectorAll('#pm-stage .sel').forEach(s=>{
+    s.classList.toggle('on',s.dataset.v===cur);
+    s.innerHTML=PM_STAGES[s.dataset.v].label+(s.dataset.v===rec?'<span class="rec">REC</span>':'');
+  });
+  document.getElementById('pm-stage-desc').textContent=PM_STAGES[cur].desc+(cur===rec?' Recommended for your numbers.':'');
+}
+function pmRenderList(){
+  const el=document.getElementById('pm-list');el.innerHTML='';
+  pmAll().forEach(w=>{
+    const r=document.createElement('div');r.className='row';
+    r.innerHTML=`<div class="badge" style="background:${GRAD.PMOS}">${icon('heart')}</div><div class="info"><h4>${w.name}</h4><div class="meta">${w.kind} · ${w.min} min · ${w.exercises.length>1?w.exercises.length+' moves':'daily'}</div></div><div class="bk ${bkMark(w)}" data-id="${w.id}">${icon('bookmark')}</div>`;
+    r.querySelector('.bk').onclick=(e)=>{e.stopPropagation();toggleSave(w);refreshBookmarks();};
+    r.onclick=()=>openWorkout(w);
+    el.appendChild(r);
+  });
+}
+function pmRenderResult(){
+  const el=document.getElementById('pm-result');
+  if(!DB.pmos.made){el.innerHTML='';return;}
+  const P=DB.pmos,lose=P.cur-P.goal,five=P.cur*0.05;
+  const hm=P.height/100,minHealthy=18.5*hm*hm;
+  let stats,line;
+  if(lose>0.4){
+    const wMin=Math.ceil(lose/0.75),wMax=Math.ceil(lose/0.5);
+    const firstWk=Math.ceil(Math.min(five,lose)/0.5);
+    stats=`<div class="s"><div class="n">${wOut(lose)}</div><div class="l">${isImp()?'LB':'KG'} TO GOAL</div></div>
+      <div class="s"><div class="n">${wOut(Math.min(five,lose))}</div><div class="l">FIRST 5% ${isImp()?'LB':'KG'}</div></div>
+      <div class="s"><div class="n">${wMin}–${wMax}</div><div class="l">WEEKS EST.</div></div>`;
+    line=`Aim for a steady <b>${isImp()?'1 to 1.5 lb':'0.5 to 0.75 kg'} a week</b>. Your first milestone is <b>${wTxt(P.cur-Math.min(five,lose))}</b>, about ${firstWk} weeks away, which is where many people with PMOS start to see real changes. Progress is rarely a straight line, so judge it monthly, not daily.`;
+  }else{
+    stats=`<div class="s"><div class="n">${wOut(P.cur)}</div><div class="l">${isImp()?'LB':'KG'} NOW</div></div><div class="s"><div class="n">0</div><div class="l">TO LOSE</div></div><div class="s"><div class="n">${P.days}×</div><div class="l">PER WEEK</div></div>`;
+    line='Your goal is at or above your current weight, so this plan focuses on <b>strength and blood sugar control</b> rather than weight loss.';
+  }
+  const warn=P.goal<minHealthy-0.2?`<div class="warn">This goal is below the healthy range for your height. A goal of at least <b>${wTxt(minHealthy)}</b> is a safer target. Your GP or a dietitian can help you set the right number.</div>`:'';
+  el.innerHTML=`<div class="section-h"><h2 style="font-size:17px">Your Plan</h2><span class="eyebrow">${PM_STAGES[pmStage()].label}</span></div>
+    <div class="set-card"><div class="stat-strip" style="margin:0">${stats}</div><p class="pm-line">${line}</p>${warn}</div>
+    <div class="plan-head" style="padding-top:4px"><h2>This Week</h2><span class="add" style="color:var(--pm)" onclick="pmAddWeek()">+ Add to Planner</span></div>
+    <div class="list" id="pm-week"></div>`;
+  const wk=document.getElementById('pm-week'),sched=PM_WEEK[P.days];
+  DAYS.forEach((d,i)=>{
+    const key=sched[i],w=pmWorkout(key||'walk');
+    const r=document.createElement('div');r.className='row'+(key?'':' muted');
+    r.innerHTML=`<div class="dtag ${key?'on':''}">${d.toUpperCase()}</div><div class="info"><h4>${key?w.name:'Rest day'}</h4><div class="meta">${key?`${w.kind} · ${w.min} min · plus after-meal walks`:'Just the 10 min after-meal walk'}</div></div><div class="chev">›</div>`;
+    r.onclick=()=>openWorkout(w);
+    wk.appendChild(r);
+  });
+}
+function renderPmos(){pmRenderInputs();pmRenderList();pmRenderResult();paintIcons(document.getElementById('p-pmos'));}
+
+function pmClamp(){
+  const P=DB.pmos;
+  P.cur=Math.min(300,Math.max(35,P.cur));P.goal=Math.min(300,Math.max(35,P.goal));P.height=Math.min(220,Math.max(120,P.height));
+}
+document.querySelectorAll('#p-pmos .stepper').forEach(st=>{
+  const k=st.dataset.k,inp=st.querySelector('input');
+  st.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const d=+b.dataset.d;
+    if(k==='height')DB.pmos.height=hIn(hOut(DB.pmos.height)+d);
+    else DB.pmos[k]=wIn(wOut(DB.pmos[k])+d*(isImp()?1:0.5));
+    pmClamp();save();renderPmos();
+  });
+  inp.addEventListener('change',()=>{
+    const v=parseFloat(inp.value.replace(',','.'));
+    if(!isNaN(v)){DB.pmos[k]=k==='height'?hIn(v):wIn(v);pmClamp();save();}
+    renderPmos();
+  });
+});
+[['pm-days','days',Number],['pm-len','len',Number],['pm-stage','stage',String]].forEach(([id,key,cast])=>{
+  document.getElementById(id).addEventListener('click',e=>{
+    const s=e.target.closest('.sel');if(!s)return;
+    DB.pmos[key]=cast(s.dataset.v);save();renderPmos();
+  });
+});
+function pmGenerate(){
+  DB.pmos.made=true;save();renderPmos();
+  setTimeout(()=>{const r=document.getElementById('pm-result');if(r.firstElementChild)r.firstElementChild.scrollIntoView({behavior:'smooth',block:'start'});},60);
+  toast('Plan ready · tap any day to start');
+}
+function pmAddWeek(){
+  const sched=PM_WEEK[DB.pmos.days];let n=0;
+  Object.keys(sched).forEach(i=>{
+    const w=pmWorkout(sched[i]);
+    if(!DB.plan[i])DB.plan[i]=[];
+    if(DB.plan[i].some(x=>x.name===w.name))return;
+    DB.plan[i].push({name:w.name,meta:`PMOS · ${w.kind} · ${w.min} min`});n++;
+  });
+  save();renderWeek();renderPlan();
+  toast(n?`Added ${n} sessions to your Planner`:'Already in your Planner');
+}
+renderPmos();
+refreshBookmarks();
 
 let toastT;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}

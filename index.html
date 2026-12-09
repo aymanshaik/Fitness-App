@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="EMOM Fitness">
 <link rel="manifest" href="manifest.json">
@@ -105,6 +106,12 @@ body{background:var(--bg);color:var(--txt);font-family:'Bricolage Grotesque',san
 .alt .tagg.gym{background:rgba(163,250,0,.12);color:var(--exercise)}
 .alt .eye{font-size:11px;color:var(--pm);font-weight:700;margin-top:4px}
 #pm-loc .sel.on{background:var(--pm);border-color:var(--pm)}
+.inst{position:absolute;left:12px;right:12px;bottom:calc(84px + var(--safe-b));z-index:65;background:rgba(28,28,33,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px 16px 14px;box-shadow:0 18px 40px rgba(0,0,0,.5);display:none}
+.inst.on{display:block;animation:fade .3s}
+.inst h4{font-size:15px;font-weight:800;margin-bottom:6px}
+.inst ol{padding-left:18px;font-size:13px;line-height:1.5;color:#d6d6dc;font-weight:500}
+.inst b{color:#fff}
+.inst .x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:#fff;font-size:13px;cursor:pointer}
 .btn3d{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:14px;border-radius:14px;border:1px solid rgba(255,95,162,.35);background:rgba(255,95,162,.1);color:var(--pm);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .v3d{position:absolute;inset:0;z-index:70;background:#07090d;display:none;flex-direction:column}
 .v3d.active{display:flex;animation:fade .25s}
@@ -724,6 +731,11 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     </div>
   </div>
 
+  <div class="inst" id="inst"><button class="x" onclick="hideInst()">✕</button>
+    <h4>Open full screen like an app</h4>
+    <ol><li>Delete the old EMOM icon from your home screen</li><li>In Safari, tap <b>Share</b> (square with arrow up)</li><li>Tap <b>Add to Home Screen</b></li><li>Turn on <b>Open as Web App</b>, then tap <b>Add</b></li></ol>
+  </div>
+
   <nav class="nav" id="nav">
     <button class="on" data-p="p-home" onclick="go('p-home')"><span class="ni ic" data-icon="home"></span>Home</button>
     <button data-p="p-planner" onclick="go('p-planner')"><span class="ni ic" data-icon="calendar"></span>Planner</button>
@@ -1218,7 +1230,22 @@ const PM_FOCUS={
     triceps:{a:['bench-dip','overhead-extension','wall-pushup','chair-squat','dead-bug'],b:['overhead-extension','bench-dip','incline-pushup','glute-bridge','knee-plank']}
   }
 };
-function pmFocus(){return DB.pmos.focus||'full'}
+function pmFocusList(){let f=DB.pmos.focus;if(!f||f==='full')return ['full'];if(!Array.isArray(f))f=[f];f=f.filter(x=>PM_FOCUS.gym[x]);return f.length?f:['full'];}
+function pmFocus(){return pmFocusList().join('_')}
+function pmFocusName(){const l=pmFocusList();return l.length>2?l.map(x=>FOCUS_LABEL[x]).slice(0,-1).join(', ')+' & '+FOCUS_LABEL[l[l.length-1]]:l.map(x=>FOCUS_LABEL[x]).join(' & ');}
+// Combine the picked focus areas into one session: focus moves taken in turn from each area, then one big move and core.
+function pmFocusMoves(loc,key){
+  const l=pmFocusList();if(l[0]==='full')return PM_T[loc][key].moves;
+  const lists=l.map(f=>PM_FOCUS[loc][f][key]);
+  const want=l.length===1?3:(l.length===2?4:5);
+  const out=[];let i=0;
+  const start=key==='b'?1:0;
+  while(out.length<want&&i<3){for(let j=0;j<lists.length&&out.length<want;j++){const m=lists[(j+start)%lists.length][i];if(m&&!out.includes(m))out.push(m);}i++;}
+  const extras=[lists[0][3],...lists.map(x=>x[3]),lists[0][4],...lists.map(x=>x[4])];
+  let big=extras.slice(0,lists.length+1).find(m=>!out.includes(m));if(big)out.push(big);
+  let core=extras.slice(lists.length+1).find(m=>!out.includes(m));if(core)out.push(core);
+  return out;
+}
 const PM_SWAP={
   gentle:{'split-squat':'chair-squat','incline-pushup':'wall-pushup','high-knee-march':'calf-raise','squat':'chair-squat'},
   foundation:{},
@@ -1247,7 +1274,7 @@ function pmWorkout(key,locArg){
   const loc=locArg||pmLoc(),stage=pmStage(),swap=loc==='home'?PM_SWAP[stage]:{},focus=pmFocus();
   let t=PM_T[loc][key];
   const fx=(key==='a'||key==='b')&&focus!=='full';
-  if(fx)t={...t,name:`${FOCUS_LABEL[focus]} ${key.toUpperCase()}`,tag:`${FOCUS_LABEL[focus]} focus${loc==='gym'?' · gym':''}`,moves:PM_FOCUS[loc][focus][key]};
+  if(fx){const nm=pmFocusList().length>2?'Mixed Focus':pmFocusName();t={...t,name:`${nm} ${key.toUpperCase()}`,tag:`${pmFocusName()} focus${loc==='gym'?' · gym':''}`,moves:pmFocusMoves(loc,key)};}
   const sk=(i)=>fx?`${loc}:${focus}:${key}:${i}`:`${loc}:${key}:${i}`;
   const sw=pmSwaps();
   const used=new Set();let adjusted=0;
@@ -1299,8 +1326,7 @@ function autoPick(k,used){
 }
 function gymCoverage(gym){
   const t=PM_T.gym;let all=0,ok=0;
-  const f=pmFocus();
-  ['a','b','cardio'].forEach(k=>{const mv=(k!=='cardio'&&f!=='full')?PM_FOCUS.gym[f][k]:t[k].moves;mv.forEach(m=>{all++;if(canDo(m,gym))ok++;});});
+  ['a','b','cardio'].forEach(k=>{const mv=k!=='cardio'?pmFocusMoves('gym',k):t[k].moves;mv.forEach(m=>{all++;if(canDo(m,gym))ok++;});});
   return [ok,all];
 }
 function eqCount(g){return Object.keys(EQ_NAME).filter(id=>hasEq(g,id)).length}
@@ -1456,7 +1482,7 @@ document.getElementById('v3d-ctrl').addEventListener('click',e=>{
 });
 function pmAll(loc){return Object.keys(PM_T[loc||pmLoc()]).map(k=>pmWorkout(k,loc))}
 function allWorkouts(){return [...PROGRAMS,...ENDURANCE,...QUICK,...pmAll('gym'),...pmAll('home')]}
-function pmFindSaved(id){const m=/^pmos-(gym|home)-(\w+)-(a|b)$/.exec(id);if(!m)return null;const f=DB.pmos.focus;DB.pmos.focus=m[2];const w=pmWorkout(m[3],m[1]);DB.pmos.focus=f;return w;}
+function pmFindSaved(id){const m=/^pmos-(gym|home)-(\w+)-(a|b)$/.exec(id);if(!m)return null;const f=DB.pmos.focus;DB.pmos.focus=m[2]==='full'?['full']:m[2].split('_');const w=pmWorkout(m[3],m[1]);DB.pmos.focus=f;return w;}
 
 // ---------- Swapping ----------
 let swapCtx=null;
@@ -1505,10 +1531,11 @@ function pmRenderInputs(){
   const gc=document.getElementById('pm-gymcard');gc.style.display=pmLoc()==='gym'?'flex':'none';
   if(pmLoc()==='gym'){const g=activeGym(),[ok,all]=gymCoverage(g);document.getElementById('pm-gymname').textContent=g.name;
     document.getElementById('pm-gymmeta').textContent=`${eqCount(g)} items · ${ok===all?'has every planned machine':`${all-ok} planned moves auto-swapped`}`;}
-  document.querySelectorAll('#pm-focus .sel').forEach(s=>{s.classList.toggle('on',s.dataset.v===pmFocus());s.innerHTML=FOCUS_LABEL[s.dataset.v]+(s.dataset.v==='full'?'<span class="rec">REC</span>':'');});
-  document.getElementById('pm-focus-hint').textContent=pmFocus()==='full'
-    ?'Full body works the most muscle each session, which helps insulin resistance most. Recommended to start.'
-    :`Both strength days focus on ${FOCUS_LABEL[pmFocus()].toLowerCase()}, and each still includes one big leg or back move plus core, because large muscles do the most for blood sugar.`;
+  const fl=pmFocusList();
+  document.querySelectorAll('#pm-focus .sel').forEach(s=>{s.classList.toggle('on',fl.includes(s.dataset.v));s.innerHTML=FOCUS_LABEL[s.dataset.v]+(s.dataset.v==='full'?'<span class="rec">REC</span>':'');});
+  document.getElementById('pm-focus-hint').textContent=fl[0]==='full'
+    ?'Full body works the most muscle each session, which helps insulin resistance most. Recommended to start. Pick one or more areas instead to focus your strength days.'
+    :`Strength days focus on ${pmFocusName().toLowerCase()}. Each still includes one big leg or back move plus core, because large muscles do the most for blood sugar. Tap an area again to remove it.`;
   document.getElementById('pm-len-hint').textContent=DB.pmos.len>=45?'Longer sessions repeat the circuit more times. Have water handy and take an extra break whenever you need it.':'';
   document.querySelectorAll('#pm-days .sel').forEach(s=>s.classList.toggle('on',+s.dataset.v===P.days));
   document.querySelectorAll('#pm-len .sel').forEach(s=>s.classList.toggle('on',+s.dataset.v===P.len));
@@ -1580,11 +1607,20 @@ document.querySelectorAll('#p-pmos .stepper').forEach(st=>{
     renderPmos();
   });
 });
-[['pm-focus','focus',String],['pm-loc','loc',String],['pm-days','days',Number],['pm-len','len',Number],['pm-stage','stage',String]].forEach(([id,key,cast])=>{
+[['pm-loc','loc',String],['pm-days','days',Number],['pm-len','len',Number],['pm-stage','stage',String]].forEach(([id,key,cast])=>{
   document.getElementById(id).addEventListener('click',e=>{
     const s=e.target.closest('.sel');if(!s)return;
     DB.pmos[key]=cast(s.dataset.v);save();renderPmos();
   });
+});
+document.getElementById('pm-focus').addEventListener('click',e=>{
+  const s=e.target.closest('.sel');if(!s)return;
+  const v=s.dataset.v;let l=pmFocusList().filter(x=>x!=='full');
+  if(v==='full')l=[];
+  else if(l.includes(v))l=l.filter(x=>x!==v);
+  else l.push(v);
+  const order=['legs','chest','back','biceps','triceps'];l.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  DB.pmos.focus=l.length?l:['full'];save();renderPmos();
 });
 function pmGenerate(){
   DB.pmos.made=true;save();renderPmos();
@@ -1604,6 +1640,15 @@ function pmAddWeek(){
 }
 renderPmos();
 refreshBookmarks();
+
+// Show install help when the app is running inside Safari instead of as a home screen app.
+function hideInst(){document.getElementById('inst').classList.remove('on');try{sessionStorage.setItem('instHidden','1')}catch(e){}}
+(function(){
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  let hidden=false;try{hidden=sessionStorage.getItem('instHidden')==='1'}catch(e){}
+  if(ios&&!standalone&&!hidden)setTimeout(()=>document.getElementById('inst').classList.add('on'),1200);
+})();
 
 let toastT;
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2400);}

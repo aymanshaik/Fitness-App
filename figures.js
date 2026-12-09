@@ -369,6 +369,53 @@
       easier: 'Smaller range, and do not lift higher than straight.',
       muscles: 'Lower back, glutes and hamstrings'
     },
+    // ---------- Abs ----------
+    'crunch': {
+      name: 'Crunch', g: 'core', hl: ['core'], props: [{ type: 'mat' }], period: 2.4,
+      A: { hip: [20, 10], t: -90, h: -90, a: { to: [-16, 28], bend: 'f' }, l: { to: [54, 5], bend: 'u' }, lf: 90 },
+      B: { hip: [20, 10], t: -66, h: -48, a: { to: [-8, 42], bend: 'f' }, l: { to: [54, 5], bend: 'u' }, lf: 90 },
+      cues: ['Lie on your back, knees bent, hands crossed on your chest', 'Breathe out and curl your shoulders off the floor', 'Lower slowly, keep your chin off your chest'],
+      easier: 'Smaller lift, or keep one hand under your head for support.',
+      muscles: 'Abs'
+    },
+    'reverse-crunch': {
+      name: 'Reverse Crunch', g: 'core', hl: ['core'], props: [{ type: 'mat' }], period: 2.6,
+      A: { hip: [20, 10], t: -90, h: -90, a: [86, 90], l: [180, 90], lf: 180 },
+      B: { hip: [18, 16], t: -100, h: -92, a: [86, 90], l: [225, 135], lf: 225 },
+      cues: ['Lie on your back, knees bent at 90° over your hips', 'Use your abs to curl your knees toward your chest', 'Lower slowly, do not swing'],
+      easier: 'Keep your hips on the floor and just bring the knees in a little.',
+      muscles: 'Lower abs'
+    },
+    'leg-raise': {
+      name: 'Lying Leg Raise', g: 'core', hl: ['core', 'legs'], props: [{ type: 'mat' }], period: 3,
+      A: { hip: [20, 10], t: -90, h: -90, a: [86, 90], l: [97, 97], lf: 180 },
+      B: { hip: [20, 10], t: -90, h: -90, a: [86, 90], l: [178, 178], lf: 268 },
+      cues: ['Lie flat, hands by your sides or under your hips', 'Raise your legs up to the ceiling', 'Lower slowly, keep your lower back on the floor'],
+      easier: 'Bend your knees, or lower only halfway.',
+      muscles: 'Lower abs and hip flexors'
+    },
+    'slow-mountain-climber': {
+      name: 'Slow Mountain Climber', g: 'core', hl: ['core', 'legs'], props: [{ type: 'mat' }], pinHands: true, handBend: 'b', period: 2,
+      A: { hip: [4.7, 36.5], t: 68, h: 74, a: [0, 0], l: { to: [-62, 12], bend: 'd' }, r: { to: [-62, 12], bend: 'd' }, lf: 25, rf: 25 },
+      B: { hip: [4, 50], t: 85, h: 88, a: [0, 0], l: { to: [-10, 34], bend: 'd' }, r: { to: [-62, 12], bend: 'd' }, lf: 25, rf: 25 },
+      cues: ['Start in a high plank, hands under shoulders', 'Bring one knee toward your chest, then step it back', 'Switch legs each rep, move slowly and keep breathing'],
+      easier: 'Put your hands on a bench or step.',
+      muscles: 'Abs, shoulders and hip flexors'
+    },
+    'cable-crunch': {
+      name: 'Cable Crunch', g: 'core', gym: 'Cable machine', hl: ['core'], period: 2.6, cam: [0.55, 0.22],
+      props: [
+        { type: 'mat', x1: -60, x2: 70 },
+        { type: 'rect', x: 92, y: 0, w: 14, h: 165, r: 3, fill: '#3a3a44' },
+        { type: 'circle', c: [90, 158], r: 4 }
+      ],
+      dyn: [{ type: 'cable', from: [90, 158] }, { type: 'grip' }],
+      A: { hip: [0, 42], t: 20, h: 20, a: { to: [22, 100], bend: 'f' }, l: [0, -90], lf: -90 },
+      B: { hip: [0, 42], t: 110, h: 130, a: { to: [50, 30], bend: 'f' }, l: [0, -90], lf: -90 },
+      cues: ['Kneel facing the machine, rope from the top pulley by your ears', 'Curl down, bringing your elbows toward your knees', 'Rise slowly, hips stay still'],
+      easier: 'Lighter weight and a smaller curl.',
+      muscles: 'Abs'
+    },
     // ---------- Gym: machines, cables, dumbbells ----------
     'leg-press': {
       name: 'Leg Press', g: 'squat', gym: 'Machine', hl: ['legs', 'glutes'], period: 3, cam: [-0.55, 0.3],
@@ -578,6 +625,7 @@
  "tricep-pushdown": ["Attach a rope or short bar to the top pulley", "Stand close with a slight forward lean", "Start with a light weight on the stack"],
  "cable-curl": ["Attach a short straight bar to the low pulley", "Stand one small step back from the machine"],
  "back-extension": ["Set the hip pad just below your hip bones", "Hook your heels under the foot rollers"],
+ "cable-crunch": ["Attach a rope to the top pulley", "Kneel on a mat about half a metre from the machine", "Start light, the abs tire quickly"],
  "db-bench-press": ["Sit on the end of the bench with the dumbbells on your thighs", "Lie back and bring them to your chest together", "Use a flat bench for beginners"],
  "leg-press": [
   "Set the back rest so your knees bend to about 90° at the bottom",

@@ -112,6 +112,16 @@ body{background:var(--bg);color:var(--txt);font-family:'Bricolage Grotesque',san
 .inst ol{padding-left:18px;font-size:13px;line-height:1.5;color:#d6d6dc;font-weight:500}
 .inst b{color:#fff}
 .inst .x{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:#fff;font-size:13px;cursor:pointer}
+.fs-row{display:flex;align-items:center;gap:12px}
+.fs-row .t{flex:1;font-size:15px;font-weight:700}
+.fs-row small{display:block;font-size:12px;color:var(--txt-dim);font-weight:500;margin-top:3px;line-height:1.4}
+.fs-row small.ok{color:var(--exercise)}
+.fs-btn{flex-shrink:0;padding:11px 15px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.fs-btn.done{background:var(--bg-elev2);color:var(--txt-dim)}
+.fs-steps{counter-reset:s;list-style:none;display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.fs-steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;font-weight:500}
+.fs-steps li::before{content:counter(s);flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.fs-steps b{color:#fff}
 .btn3d{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:14px;border-radius:14px;border:1px solid rgba(255,95,162,.35);background:rgba(255,95,162,.1);color:var(--pm);font-family:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .v3d{position:absolute;inset:0;z-index:70;background:#07090d;display:none;flex-direction:column}
 .v3d.active{display:flex;animation:fade .25s}
@@ -472,7 +482,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
           <div class="hint" id="pm-loc-hint"></div>
           <div class="gymcard" id="pm-gymcard" onclick="go('p-gym')"><div class="gi"><span class="ic" data-icon="dumbbell"></span></div><div><h4 id="pm-gymname">My gym</h4><div class="m" id="pm-gymmeta"></div></div><div class="go">Manage ›</div></div></div>
         <div class="field"><label class="fl">Strength focus</label>
-          <div class="chipwrap" id="pm-focus"><div class="sel" data-v="full">Full Body</div><div class="sel" data-v="legs">Legs</div><div class="sel" data-v="chest">Chest</div><div class="sel" data-v="back">Back</div><div class="sel" data-v="biceps">Biceps</div><div class="sel" data-v="triceps">Triceps</div></div>
+          <div class="chipwrap" id="pm-focus"><div class="sel" data-v="full">Full Body</div><div class="sel" data-v="legs">Legs</div><div class="sel" data-v="chest">Chest</div><div class="sel" data-v="back">Back</div><div class="sel" data-v="biceps">Biceps</div><div class="sel" data-v="triceps">Triceps</div><div class="sel" data-v="abs">Abs</div></div>
           <div class="hint" id="pm-focus-hint"></div></div>
         <div class="field"><label class="fl">Workout days per week</label>
           <div class="chipwrap" id="pm-days"><div class="sel" data-v="3">3 days</div><div class="sel" data-v="4">4 days</div><div class="sel" data-v="5">5 days</div></div></div>
@@ -597,6 +607,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <section class="page" id="p-settings">
       <div class="sub-head"><button class="back" onclick="go('p-profile')"><span class="ic" data-icon="chevron-left"></span></button><h1>Settings</h1></div>
       <div class="crumb">Profile / Settings</div>
+      <div class="section-h"><h2 style="font-size:17px">Display</h2></div>
+      <div class="set-card">
+        <div class="fs-row"><div class="t">Full screen<small id="fs-status">Checking…</small></div><button class="fs-btn" id="fs-btn" onclick="goFullScreen()">Go full screen</button></div>
+      </div>
       <div class="section-h"><h2 style="font-size:17px">Workout Defaults</h2></div>
       <div class="set-card">
         <div class="label">Interval Duration <span class="v" id="dur-v">40s</span></div>
@@ -731,9 +745,29 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     </div>
   </div>
 
+  <div class="modal" id="fs-modal" style="z-index:66" onclick="if(event.target===this)this.classList.remove('active')">
+    <div class="modal-card" style="max-height:88dvh">
+      <div class="grab"></div>
+      <h3>Make it full screen</h3>
+      <div class="modal-list">
+        <p class="pm-line" style="margin:0 0 14px">iPhone only lets apps run without Safari's bars when they're opened from the home screen. It takes 30 seconds, once:</p>
+        <ol class="fs-steps">
+          <li><span>Delete the old EMOM icon from your home screen (your data is kept).</span></li>
+          <li><span>Tap <b>Copy app link</b> below, open <b>Safari</b> and paste it in the address bar.</span></li>
+          <li><span>Tap <b>Share</b> (the square with an arrow), then <b>Add to Home Screen</b>.</span></li>
+          <li><span>Make sure <b>Open as Web App</b> is on, then tap <b>Add</b>.</span></li>
+          <li><span>Open EMOM from the new icon. Settings will show <b>Running full screen</b>.</span></li>
+        </ol>
+        <p class="pm-line" id="fs-url" style="margin-top:14px;word-break:break-all"></p>
+      </div>
+      <div style="padding:0 22px"><button class="btn" style="width:100%;margin:12px 0 0" onclick="copyAppLink()">Copy app link</button></div>
+    </div>
+  </div>
+
   <div class="inst" id="inst"><button class="x" onclick="hideInst()">✕</button>
     <h4>Open full screen like an app</h4>
     <ol><li>Delete the old EMOM icon from your home screen</li><li>In Safari, tap <b>Share</b> (square with arrow up)</li><li>Tap <b>Add to Home Screen</b></li><li>Turn on <b>Open as Web App</b>, then tap <b>Add</b></li></ol>
+    <div style="font-size:12px;color:var(--txt-dim);margin-top:8px">You can find this again in Settings › Full screen.</div>
   </div>
 
   <nav class="nav" id="nav">
@@ -835,6 +869,7 @@ function go(id){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if(id==='p-gym')renderGym();
+  if(id==='p-settings')renderFS();
   const homeSub=['p-strength','p-endurance','p-emom','p-selector','p-profile','p-settings','p-pmos','p-gym'];
   const tab=homeSub.includes(id)?'p-home':id;
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===tab));
@@ -1212,7 +1247,7 @@ const PM_T={
     walk:{name:'After-Meal Walk',tag:'Brisk walk within 30 min of eating',moves:['walk'],kcal:5,fixed:600}
   }
 };
-const FOCUS_LABEL={full:'Full Body',legs:'Legs',chest:'Chest',back:'Back',biceps:'Biceps',triceps:'Triceps'};
+const FOCUS_LABEL={full:'Full Body',legs:'Legs',chest:'Chest',back:'Back',biceps:'Biceps',triceps:'Triceps',abs:'Abs'};
 // Focus days use ONLY the picked areas. Pools are ordered from most to least beginner friendly.
 const PM_POOL={
   gym:{
@@ -1220,14 +1255,16 @@ const PM_POOL={
     chest:['chest-press','db-bench-press','incline-pushup','pushup'],
     back:['lat-pulldown','seated-row','row','back-extension'],
     biceps:['bicep-curl','cable-curl','hammer-curl'],
-    triceps:['tricep-pushdown','overhead-extension','bench-dip','close-grip-pushup']
+    triceps:['tricep-pushdown','overhead-extension','bench-dip','close-grip-pushup'],
+    abs:['cable-crunch','crunch','reverse-crunch','dead-bug','plank','leg-raise','slow-mountain-climber']
   },
   home:{
     legs:['chair-squat','glute-bridge','split-squat','squat','good-morning','step-up','calf-raise'],
     chest:['incline-pushup','wall-pushup','pushup'],
     back:['row','bird-dog','good-morning'],
     biceps:['bicep-curl','hammer-curl'],
-    triceps:['bench-dip','overhead-extension','close-grip-pushup']
+    triceps:['bench-dip','overhead-extension','close-grip-pushup'],
+    abs:['crunch','dead-bug','reverse-crunch','knee-plank','leg-raise','bird-dog','slow-mountain-climber']
   }
 };
 const PM_FOCUS=PM_POOL;
@@ -1334,7 +1371,7 @@ const REQ={'leg-press':[['leg-press']],'leg-extension':[['leg-extension']],'leg-
   'lat-pulldown':[['lat-pulldown']],'seated-row':[['cable']],'cable-kickback':[['cable']],'hip-thrust':[['bench','dumbbells'],['hip-thrust-machine']],
   'goblet-squat':[['dumbbells'],['kettlebells']],'rdl':[['dumbbells'],['kettlebells']],'shoulder-press':[['dumbbells'],['shoulder-machine']],'bicep-curl':[['dumbbells']],
   'row':[['dumbbells']],'db-step-up':[['box','dumbbells']],'step-up':[['box']],'incline-pushup':[['bench']],'treadmill':[['treadmill']],'bike':[['bike']],'rower':[['rower']],
-  'db-bench-press':[['bench','dumbbells']],'tricep-pushdown':[['cable']],'cable-curl':[['cable']],'overhead-extension':[['dumbbells'],['kettlebells']],'bench-dip':[['bench']],'hammer-curl':[['dumbbells']],'back-extension':[['back-ext']]};
+  'db-bench-press':[['bench','dumbbells']],'tricep-pushdown':[['cable']],'cable-curl':[['cable']],'overhead-extension':[['dumbbells'],['kettlebells']],'bench-dip':[['bench']],'hammer-curl':[['dumbbells']],'back-extension':[['back-ext']],'cable-crunch':[['cable']]};
 function gyms(){
   if(!DB.gyms){const e={};GYM_TYPES.big.forEach(id=>e[id]='likely');DB.gyms=[{id:'g-nundah',name:'Club Lime Nundah',type:'big',equip:e}];}
   return DB.gyms;
@@ -1642,7 +1679,7 @@ document.getElementById('pm-focus').addEventListener('click',e=>{
   if(v==='full')l=[];
   else if(l.includes(v))l=l.filter(x=>x!==v);
   else l.push(v);
-  const order=['legs','chest','back','biceps','triceps'];l.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const order=['legs','chest','back','biceps','triceps','abs'];l.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
   DB.pmos.focus=l.length?l:['full'];save();renderPmos();
 });
 function pmGenerate(){
@@ -1663,6 +1700,35 @@ function pmAddWeek(){
 }
 renderPmos();
 refreshBookmarks();
+
+// ---------- Full screen ----------
+const APP_URL='https://aymanshaik.github.io/Fitness-App/';
+function isStandalone(){return window.navigator.standalone===true||(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||!!document.fullscreenElement||!!document.webkitFullscreenElement;}
+function isIPhone(){return /iPhone|iPod/.test(navigator.userAgent);}
+function renderFS(){
+  const st=document.getElementById('fs-status'),b=document.getElementById('fs-btn');if(!st)return;
+  if(isStandalone()){st.textContent='Running full screen. Nothing to do.';st.className='ok';b.textContent='Full screen ✓';b.classList.add('done');}
+  else{st.textContent=isIPhone()?'Running inside Safari, so its bars show. Tap to fix it.':'Hide the browser bars while you train.';st.className='';b.textContent='Go full screen';b.classList.remove('done');}
+}
+function goFullScreen(){
+  if(isStandalone()){
+    if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);setTimeout(renderFS,300);}
+    else toast('Already running full screen');
+    return;
+  }
+  const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;
+  if(req&&!isIPhone()){
+    try{const r=req.call(el,{navigationUI:'hide'});if(r&&r.catch)r.catch(showFSHelp);setTimeout(renderFS,400);return;}catch(e){}
+  }
+  showFSHelp();
+}
+function showFSHelp(){document.getElementById('inst').classList.remove('on');document.getElementById('fs-url').textContent='App link: '+APP_URL;document.getElementById('fs-modal').classList.add('active');}
+function copyAppLink(){
+  const done=()=>toast('Link copied · paste it in Safari');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(APP_URL).then(done,()=>toast(APP_URL));
+  else toast(APP_URL);
+}
+document.addEventListener('fullscreenchange',renderFS);document.addEventListener('webkitfullscreenchange',renderFS);
 
 // Show install help when the app is running inside Safari instead of as a home screen app.
 function hideInst(){document.getElementById('inst').classList.remove('on');try{sessionStorage.setItem('instHidden','1')}catch(e){}}

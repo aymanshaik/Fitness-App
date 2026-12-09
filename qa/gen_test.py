@@ -2,13 +2,13 @@ import asyncio,json,sys
 from playwright.async_api import async_playwright
 JS=r"""
 (()=>{
-const AREAS=['legs','chest','back','biceps','triceps'];
+const AREAS=['legs','chest','back','biceps','triceps','abs'];
 const GROUPOK={legs:['squat','hinge'],chest:['push'],back:['pull'],biceps:['biceps'],triceps:['triceps']};
 // which focus area each move counts toward
 const AREA_OF={};Object.entries(PM_POOL).forEach(([loc,o])=>Object.entries(o).forEach(([a,l])=>l.forEach(m=>{(AREA_OF[m]=AREA_OF[m]||new Set()).add(a)})));
 const fails=[];let n=0;
 const save0=JSON.stringify(DB);
-const combos=[];for(let mask=0;mask<32;mask++)combos.push(mask?AREAS.filter((a,i)=>mask&(1<<i)):['full']);
+const combos=[];for(let mask=0;mask<64;mask++)combos.push(mask?AREAS.filter((a,i)=>mask&(1<<i)):['full']);
 const gymsets={full:null,noCable:['cable'],noMachines:['leg-press','leg-extension','leg-curl','chest-press','lat-pulldown','cable','back-ext'],dbOnly:Object.keys(EQ_NAME).filter(x=>!['dumbbells','bench','mats'].includes(x)),empty:Object.keys(EQ_NAME)};
 DB.pmos.swaps={};
 for(const [gname,off] of Object.entries(gymsets)){
@@ -38,7 +38,7 @@ for(const [gname,off] of Object.entries(gymsets)){
 // A vs B should differ for focus days
 DB.pmos.loc='gym';DB.pmos.stage='foundation';DB.pmos.len=30;
 const same=[];combos.forEach(f=>{DB.pmos.focus=f;const a=pmWorkout('a').keys.join(),b=pmWorkout('b').keys.join();if(a===b)same.push(f.join('+'));});
-const samples={};[['biceps'],['chest','biceps'],['biceps','triceps'],['legs'],['back','biceps'],['chest','back','biceps','triceps'],['legs','chest','back','biceps','triceps']].forEach(f=>{DB.pmos.focus=f;samples[f.join('+')]={A:pmWorkout('a').exercises,B:pmWorkout('b').exercises};});
+const samples={};[['abs'],['biceps','abs'],['biceps'],['chest','biceps'],['biceps','triceps'],['legs'],['back','biceps'],['chest','back','biceps','triceps'],['legs','chest','back','biceps','triceps']].forEach(f=>{DB.pmos.focus=f;samples[f.join('+')]={A:pmWorkout('a').exercises,B:pmWorkout('b').exercises};});
 DB.pmos.loc='home';[['biceps'],['chest','biceps'],['legs']].forEach(f=>{DB.pmos.focus=f;samples['HOME '+f.join('+')]={A:pmWorkout('a').exercises,B:pmWorkout('b').exercises};});
 Object.assign(DB,JSON.parse(save0));
 const byType={};fails.forEach(f=>{const t=f[f.length-1].split(':')[0].split(' ').slice(0,2).join(' ');byType[t]=(byType[t]||0)+1;});

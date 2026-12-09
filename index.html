@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="EMOM Fitness">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>EMOM Fitness</title>
 <script>
 if('serviceWorker' in navigator){
@@ -27,11 +28,11 @@ if('serviceWorker' in navigator){
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html{background:#0a0a0c}
+html{background:#0a0a0c;height:-webkit-fill-available}
 body{background:var(--bg);color:var(--txt);font-family:'Bricolage Grotesque',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-.app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;position:relative;
+.app{max-width:480px;margin:0 auto;position:fixed;top:0;bottom:0;left:0;right:0;display:flex;flex-direction:column;overflow:hidden;
   background:radial-gradient(120% 60% at 80% -10%, rgba(250,45,72,.10), transparent 60%),radial-gradient(100% 50% at 0% 110%, rgba(0,229,255,.06), transparent 55%),var(--bg)}
-.app::after{content:"";position:absolute;top:0;left:0;right:0;height:var(--safe-t);background:rgba(10,10,12,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);z-index:25;pointer-events:none}
+.app::after{content:"";position:absolute;top:0;left:0;right:0;height:calc(var(--safe-t) + 14px);background:linear-gradient(to bottom,rgba(10,10,12,.92) 0%,rgba(10,10,12,.7) 55%,rgba(10,10,12,0) 100%);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);-webkit-mask-image:linear-gradient(to bottom,#000 60%,transparent);mask-image:linear-gradient(to bottom,#000 60%,transparent);z-index:25;pointer-events:none}
 .scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--safe-t) + 8px) 0 100px}
 .scroll::-webkit-scrollbar{display:none}
 
@@ -82,7 +83,7 @@ body{background:var(--bg);color:var(--txt);font-family:'Bricolage Grotesque',san
 .stepper input{flex:1;min-width:0;width:100%;text-align:center;background:none;border:none;padding:12px 0;color:var(--txt);font-family:'Spline Sans Mono',monospace;font-size:19px;font-weight:600;outline:none}
 .stepper .u{font-family:'Spline Sans Mono',monospace;font-size:12px;color:var(--txt-dim)}
 .hint{font-size:11.5px;color:var(--txt-faint);margin-top:7px;line-height:1.45;font-weight:500}
-#pm-days .sel.on,#pm-len .sel.on,#pm-stage .sel.on{background:var(--pm);border-color:var(--pm)}
+#pm-days .sel.on,#pm-len .sel.on,#pm-stage .sel.on,#pm-focus .sel.on{background:var(--pm);border-color:var(--pm)}
 .sel .rec{font-size:9px;font-family:'Spline Sans Mono',monospace;letter-spacing:.06em;margin-left:5px;opacity:.8}
 .btn.pm{background:var(--pm)}
 .pm-line{font-size:13px;color:var(--txt-dim);line-height:1.5;margin-top:14px;font-weight:500}
@@ -463,10 +464,14 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
           <div class="chipwrap" id="pm-loc"><div class="sel" data-v="gym">Gym · Club Lime</div><div class="sel" data-v="home">Home · no equipment</div></div>
           <div class="hint" id="pm-loc-hint"></div>
           <div class="gymcard" id="pm-gymcard" onclick="go('p-gym')"><div class="gi"><span class="ic" data-icon="dumbbell"></span></div><div><h4 id="pm-gymname">My gym</h4><div class="m" id="pm-gymmeta"></div></div><div class="go">Manage ›</div></div></div>
+        <div class="field"><label class="fl">Strength focus</label>
+          <div class="chipwrap" id="pm-focus"><div class="sel" data-v="full">Full Body</div><div class="sel" data-v="legs">Legs</div><div class="sel" data-v="chest">Chest</div><div class="sel" data-v="back">Back</div><div class="sel" data-v="biceps">Biceps</div><div class="sel" data-v="triceps">Triceps</div></div>
+          <div class="hint" id="pm-focus-hint"></div></div>
         <div class="field"><label class="fl">Workout days per week</label>
           <div class="chipwrap" id="pm-days"><div class="sel" data-v="3">3 days</div><div class="sel" data-v="4">4 days</div><div class="sel" data-v="5">5 days</div></div></div>
         <div class="field"><label class="fl">Session length</label>
-          <div class="chipwrap" id="pm-len"><div class="sel" data-v="15">15 min</div><div class="sel" data-v="20">20 min</div><div class="sel" data-v="30">30 min</div></div></div>
+          <div class="chipwrap" id="pm-len"><div class="sel" data-v="15">15 min</div><div class="sel" data-v="20">20 min</div><div class="sel" data-v="30">30 min</div><div class="sel" data-v="45">45 min</div><div class="sel" data-v="60">60 min</div></div>
+          <div class="hint" id="pm-len-hint"></div></div>
         <div class="field"><label class="fl">Intensity</label>
           <div class="chipwrap" id="pm-stage"><div class="sel" data-v="gentle">Gentle Start</div><div class="sel" data-v="foundation">Foundation</div><div class="sel" data-v="build">Build</div></div>
           <div class="hint" id="pm-stage-desc"></div></div>
@@ -873,7 +878,7 @@ function renderSaved(){
     const r=document.createElement('div');r.className='row';
     r.innerHTML=`<div class="badge" style="background:${GRAD[s.cat]||GRAD['Full Body']}">${icon(ICAT[s.cat]||'flame')}</div><div class="info"><h4>${s.name}</h4><div class="meta">${s.meta}</div></div><div class="bk on">${icon('bookmark')}</div>`;
     r.querySelector('.bk').onclick=(e)=>{e.stopPropagation();toggleSave(s);refreshBookmarks();};
-    r.onclick=()=>openWorkout(allWorkouts().find(x=>x.id===s.id)||s);
+    r.onclick=()=>openWorkout(allWorkouts().find(x=>x.id===s.id)||pmFindSaved(s.id)||s);
     el.appendChild(r);
   });
   paintIcons(el);
@@ -1195,6 +1200,25 @@ const PM_T={
     walk:{name:'After-Meal Walk',tag:'Brisk walk within 30 min of eating',moves:['walk'],kcal:5,fixed:600}
   }
 };
+const FOCUS_LABEL={full:'Full Body',legs:'Legs',chest:'Chest',back:'Back',biceps:'Biceps',triceps:'Triceps'};
+// Focus days: 3 focus moves + 1 big compound + core (large muscles matter most for insulin resistance).
+const PM_FOCUS={
+  gym:{
+    legs:{a:['leg-press','leg-curl','hip-thrust','leg-extension','dead-bug'],b:['goblet-squat','rdl','db-step-up','calf-raise','bird-dog']},
+    chest:{a:['chest-press','db-bench-press','incline-pushup','leg-press','dead-bug'],b:['db-bench-press','chest-press','pushup','goblet-squat','knee-plank']},
+    back:{a:['lat-pulldown','seated-row','row','leg-press','bird-dog'],b:['seated-row','lat-pulldown','back-extension','goblet-squat','dead-bug']},
+    biceps:{a:['bicep-curl','cable-curl','hammer-curl','lat-pulldown','leg-press'],b:['hammer-curl','bicep-curl','seated-row','cable-curl','goblet-squat']},
+    triceps:{a:['tricep-pushdown','overhead-extension','bench-dip','chest-press','leg-press'],b:['overhead-extension','tricep-pushdown','db-bench-press','bench-dip','goblet-squat']}
+  },
+  home:{
+    legs:{a:['chair-squat','glute-bridge','split-squat','calf-raise','dead-bug'],b:['squat','good-morning','step-up','glute-bridge','bird-dog']},
+    chest:{a:['incline-pushup','wall-pushup','pushup','chair-squat','dead-bug'],b:['wall-pushup','incline-pushup','bench-dip','squat','knee-plank']},
+    back:{a:['row','bird-dog','good-morning','chair-squat','dead-bug'],b:['row','glute-bridge','bird-dog','good-morning','knee-plank']},
+    biceps:{a:['bicep-curl','hammer-curl','row','chair-squat','dead-bug'],b:['hammer-curl','bicep-curl','row','glute-bridge','bird-dog']},
+    triceps:{a:['bench-dip','overhead-extension','wall-pushup','chair-squat','dead-bug'],b:['overhead-extension','bench-dip','incline-pushup','glute-bridge','knee-plank']}
+  }
+};
+function pmFocus(){return DB.pmos.focus||'full'}
 const PM_SWAP={
   gentle:{'split-squat':'chair-squat','incline-pushup':'wall-pushup','high-knee-march':'calf-raise','squat':'chair-squat'},
   foundation:{},
@@ -1220,16 +1244,20 @@ function pmStage(){return DB.pmos.stage||pmRecStage()}
 function pmLoc(){return DB.pmos.loc||'gym'}
 function pmSwaps(){if(!DB.pmos.swaps)DB.pmos.swaps={};return DB.pmos.swaps}
 function pmWorkout(key,locArg){
-  const loc=locArg||pmLoc(),t=PM_T[loc][key],stage=pmStage(),swap=loc==='home'?PM_SWAP[stage]:{};
+  const loc=locArg||pmLoc(),stage=pmStage(),swap=loc==='home'?PM_SWAP[stage]:{},focus=pmFocus();
+  let t=PM_T[loc][key];
+  const fx=(key==='a'||key==='b')&&focus!=='full';
+  if(fx)t={...t,name:`${FOCUS_LABEL[focus]} ${key.toUpperCase()}`,tag:`${FOCUS_LABEL[focus]} focus${loc==='gym'?' · gym':''}`,moves:PM_FOCUS[loc][focus][key]};
+  const sk=(i)=>fx?`${loc}:${focus}:${key}:${i}`:`${loc}:${key}:${i}`;
   const sw=pmSwaps();
   const used=new Set();let adjusted=0;
   const keys=t.moves.map((m,i)=>{
-    let k=sw[`${loc}:${key}:${i}`];
+    let k=sw[sk(i)];
     if(!k){k=swap[m]||m;if(loc==='gym'&&!canDo(k)){const alt=autoPick(k,used);if(alt!==k)adjusted++;k=alt;}}
     used.add(k);return k;
   });
   const names=keys.map(k=>Figures.get(k).name);
-  const base={adjusted,id:`pmos-${loc}-${key}`,tkey:key,loc,name:t.name,cat:'PMOS',group:'PMOS',exercises:names,keys,kcal:t.kcal,kind:KIND[key],swappable:!t.fixed};
+  const base={adjusted,id:fx?`pmos-${loc}-${focus}-${key}`:`pmos-${loc}-${key}`,tkey:key,fx,focus,moves:t.moves,loc,name:t.name,cat:'PMOS',group:'PMOS',exercises:names,keys,kcal:t.kcal,kind:KIND[key],swappable:!t.fixed};
   if(t.fixed)return {...base,rounds:1,work:t.fixed,rest:0,min:Math.round(t.fixed/60),subline:t.tag};
   if(t.blocks){
     const rest=45,total=DB.pmos.len*60-rest*(keys.length-1);
@@ -1238,7 +1266,7 @@ function pmWorkout(key,locArg){
       subline:`${t.tag} · one machine after another, easy to moderate pace`};
   }
   const st=PM_STAGES[stage],per=names.length*(st.work+st.rest);
-  const rounds=Math.max(1,Math.min(6,Math.round(DB.pmos.len*60/per)));
+  const rounds=Math.max(1,Math.min(12,Math.round(DB.pmos.len*60/per)));
   return {...base,rounds,work:st.work,rest:st.rest,min:Math.round(rounds*per/60),
     subline:`${t.tag} · ${st.work}s on, ${st.rest}s rest · ${names.length} moves`+(adjusted?` · ${adjusted} changed to suit ${activeGym().name}`:'')};
 }
@@ -1246,7 +1274,7 @@ function pmWorkout(key,locArg){
 // ---------- Gyms & equipment ----------
 const EQUIP=[
   ['Cardio',[['treadmill','Treadmill'],['bike','Exercise bike'],['rower','Rowing machine'],['cross','Cross-trainer'],['stairs','Stair climber']]],
-  ['Machines',[['leg-press','Leg press'],['leg-extension','Leg extension'],['leg-curl','Leg curl'],['chest-press','Chest press'],['lat-pulldown','Lat pulldown'],['cable','Cable machine'],['hip-thrust-machine','Hip thrust machine'],['shoulder-machine','Shoulder press machine'],['smith','Smith machine']]],
+  ['Machines',[['leg-press','Leg press'],['leg-extension','Leg extension'],['leg-curl','Leg curl'],['chest-press','Chest press'],['lat-pulldown','Lat pulldown'],['cable','Cable machine'],['hip-thrust-machine','Hip thrust machine'],['shoulder-machine','Shoulder press machine'],['back-ext','Back extension bench'],['smith','Smith machine']]],
   ['Free weights & other',[['dumbbells','Dumbbells'],['kettlebells','Kettlebells'],['bench','Adjustable bench'],['box','Plyo box or step'],['barbell','Barbell & rack'],['mats','Mats']]]
 ];
 const EQ_NAME={};EQUIP.forEach(([g,items])=>items.forEach(([id,n])=>EQ_NAME[id]=n));
@@ -1255,7 +1283,8 @@ const GYM_TYPES={big:Object.keys(EQ_NAME),small:['treadmill','bike','dumbbells',
 const REQ={'leg-press':[['leg-press']],'leg-extension':[['leg-extension']],'leg-curl':[['leg-curl']],'chest-press':[['chest-press']],
   'lat-pulldown':[['lat-pulldown']],'seated-row':[['cable']],'cable-kickback':[['cable']],'hip-thrust':[['bench','dumbbells'],['hip-thrust-machine']],
   'goblet-squat':[['dumbbells'],['kettlebells']],'rdl':[['dumbbells'],['kettlebells']],'shoulder-press':[['dumbbells'],['shoulder-machine']],'bicep-curl':[['dumbbells']],
-  'row':[['dumbbells']],'db-step-up':[['box','dumbbells']],'step-up':[['box']],'incline-pushup':[['bench']],'treadmill':[['treadmill']],'bike':[['bike']],'rower':[['rower']]};
+  'row':[['dumbbells']],'db-step-up':[['box','dumbbells']],'step-up':[['box']],'incline-pushup':[['bench']],'treadmill':[['treadmill']],'bike':[['bike']],'rower':[['rower']],
+  'db-bench-press':[['bench','dumbbells']],'tricep-pushdown':[['cable']],'cable-curl':[['cable']],'overhead-extension':[['dumbbells'],['kettlebells']],'bench-dip':[['bench']],'hammer-curl':[['dumbbells']],'back-extension':[['back-ext']]};
 function gyms(){
   if(!DB.gyms){const e={};GYM_TYPES.big.forEach(id=>e[id]='likely');DB.gyms=[{id:'g-nundah',name:'Club Lime Nundah',type:'big',equip:e}];}
   return DB.gyms;
@@ -1270,7 +1299,8 @@ function autoPick(k,used){
 }
 function gymCoverage(gym){
   const t=PM_T.gym;let all=0,ok=0;
-  ['a','b','cardio'].forEach(k=>t[k].moves.forEach(m=>{all++;if(canDo(m,gym))ok++;}));
+  const f=pmFocus();
+  ['a','b','cardio'].forEach(k=>{const mv=(k!=='cardio'&&f!=='full')?PM_FOCUS.gym[f][k]:t[k].moves;mv.forEach(m=>{all++;if(canDo(m,gym))ok++;});});
   return [ok,all];
 }
 function eqCount(g){return Object.keys(EQ_NAME).filter(id=>hasEq(g,id)).length}
@@ -1426,13 +1456,14 @@ document.getElementById('v3d-ctrl').addEventListener('click',e=>{
 });
 function pmAll(loc){return Object.keys(PM_T[loc||pmLoc()]).map(k=>pmWorkout(k,loc))}
 function allWorkouts(){return [...PROGRAMS,...ENDURANCE,...QUICK,...pmAll('gym'),...pmAll('home')]}
+function pmFindSaved(id){const m=/^pmos-(gym|home)-(\w+)-(a|b)$/.exec(id);if(!m)return null;const f=DB.pmos.focus;DB.pmos.focus=m[2];const w=pmWorkout(m[3],m[1]);DB.pmos.focus=f;return w;}
 
 // ---------- Swapping ----------
 let swapCtx=null;
 function openSwap(w,slot){
   swapCtx={w,slot};
   const curKey=w.keys[slot],alts=Figures.alternatives(curKey);
-  const loc=w.loc,def=PM_T[loc][w.tkey].moves[slot];
+  const loc=w.loc,def=w.moves[slot];
   document.getElementById('swap-title').textContent='Swap '+Figures.get(curKey).name;
   const list=document.getElementById('swap-list');list.innerHTML='';
   const order=[...alts].sort((a,b)=>{const ga=!!Figures.get(a).gym,gb=!!Figures.get(b).gym;
@@ -1450,8 +1481,8 @@ function openSwap(w,slot){
 }
 function closeSwap(){document.getElementById('swap-modal').classList.remove('active');document.getElementById('swap-list').innerHTML='';}
 function chooseSwap(k){
-  const {w,slot}=swapCtx,id=`${w.loc}:${w.tkey}:${slot}`;
-  if(k===PM_T[w.loc][w.tkey].moves[slot])delete pmSwaps()[id];else pmSwaps()[id]=k;
+  const {w,slot}=swapCtx,id=w.fx?`${w.loc}:${w.focus}:${w.tkey}:${slot}`:`${w.loc}:${w.tkey}:${slot}`;
+  if(k===w.moves[slot])delete pmSwaps()[id];else pmSwaps()[id]=k;
   save();closeSwap();
   openWorkout(pmWorkout(w.tkey,w.loc));
   renderPmos();
@@ -1474,6 +1505,11 @@ function pmRenderInputs(){
   const gc=document.getElementById('pm-gymcard');gc.style.display=pmLoc()==='gym'?'flex':'none';
   if(pmLoc()==='gym'){const g=activeGym(),[ok,all]=gymCoverage(g);document.getElementById('pm-gymname').textContent=g.name;
     document.getElementById('pm-gymmeta').textContent=`${eqCount(g)} items · ${ok===all?'has every planned machine':`${all-ok} planned moves auto-swapped`}`;}
+  document.querySelectorAll('#pm-focus .sel').forEach(s=>{s.classList.toggle('on',s.dataset.v===pmFocus());s.innerHTML=FOCUS_LABEL[s.dataset.v]+(s.dataset.v==='full'?'<span class="rec">REC</span>':'');});
+  document.getElementById('pm-focus-hint').textContent=pmFocus()==='full'
+    ?'Full body works the most muscle each session, which helps insulin resistance most. Recommended to start.'
+    :`Both strength days focus on ${FOCUS_LABEL[pmFocus()].toLowerCase()}, and each still includes one big leg or back move plus core, because large muscles do the most for blood sugar.`;
+  document.getElementById('pm-len-hint').textContent=DB.pmos.len>=45?'Longer sessions repeat the circuit more times. Have water handy and take an extra break whenever you need it.':'';
   document.querySelectorAll('#pm-days .sel').forEach(s=>s.classList.toggle('on',+s.dataset.v===P.days));
   document.querySelectorAll('#pm-len .sel').forEach(s=>s.classList.toggle('on',+s.dataset.v===P.len));
   const rec=pmRecStage(),cur=pmStage();
@@ -1544,7 +1580,7 @@ document.querySelectorAll('#p-pmos .stepper').forEach(st=>{
     renderPmos();
   });
 });
-[['pm-loc','loc',String],['pm-days','days',Number],['pm-len','len',Number],['pm-stage','stage',String]].forEach(([id,key,cast])=>{
+[['pm-focus','focus',String],['pm-loc','loc',String],['pm-days','days',Number],['pm-len','len',Number],['pm-stage','stage',String]].forEach(([id,key,cast])=>{
   document.getElementById(id).addEventListener('click',e=>{
     const s=e.target.closest('.sel');if(!s)return;
     DB.pmos[key]=cast(s.dataset.v);save();renderPmos();

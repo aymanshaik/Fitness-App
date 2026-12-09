@@ -279,6 +279,88 @@
       easier: 'Put a pillow under your hips or chest.',
       muscles: 'Back and hips (stretch)'
     },
+    'db-bench-press': {
+      name: 'Dumbbell Bench Press', g: 'push', gym: 'Bench + dumbbells', hl: ['chest', 'arms'], period: 2.6, cam: [0.3, 0.35],
+      props: [
+        { type: 'rect', x: -74, y: 0, w: 98, h: 20, r: 2, fill: '#3a3a44' },
+        { type: 'rect', x: -78, y: 19, w: 104, h: 7, r: 3, fill: '#4a4a56' },
+        { type: 'db' }
+      ],
+      A: { hip: [0, 33], t: -90, h: -90, a: { to: [-44, 52], bend: 'b' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
+      B: { hip: [0, 33], t: -90, h: -90, a: { to: [-46, 82], bend: 'b' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
+      cues: ['Lie on the bench, dumbbells at chest level', 'Press them up until arms are straight', 'Lower slowly back to your chest'],
+      easier: 'Lighter dumbbells, or use the Chest Press Machine.',
+      muscles: 'Chest, shoulders and triceps'
+    },
+    'tricep-pushdown': {
+      name: 'Tricep Pushdown', g: 'triceps', gym: 'Cable machine', hl: ['ua'], period: 2.2,
+      props: [
+        { type: 'rect', x: 60, y: 0, w: 14, h: 160, r: 3, fill: '#3a3a44' },
+        { type: 'circle', c: [58, 152], r: 4 }
+      ],
+      dyn: [{ type: 'cable', from: [58, 152] }, { type: 'grip' }],
+      A: S({ t: 8, a: [5, 150], b: [3, 145] }),
+      B: S({ t: 8, a: [5, 15], b: [3, 12] }),
+      cues: ['Rope or bar on the top pulley, elbows tucked at your sides', 'Push down until your arms are straight', 'Let it rise slowly, elbows stay still'],
+      easier: 'Lighter weight, or try Bench Dips with bent knees.',
+      muscles: 'Triceps (back of the arms)'
+    },
+    'overhead-extension': {
+      name: 'Overhead Tricep Extension', g: 'triceps', gym: 'Dumbbell', hl: ['ua'], period: 2.4,
+      dyn: [{ type: 'goblet' }],
+      A: S({ a: [172, -15], b: [170, -18] }),
+      B: S({ a: [172, 176], b: [170, 174] }),
+      cues: ['Hold one dumbbell overhead with both hands', 'Bend your elbows to lower it behind your head', 'Straighten your arms to lift it back up'],
+      easier: 'Sit on a bench with back support and use a light dumbbell.',
+      muscles: 'Triceps (back of the arms)'
+    },
+    'bench-dip': {
+      name: 'Bench Dip', g: 'triceps', gym: 'Bench', hl: ['ua', 'chest'], pinHands: true, handBend: 'b', period: 2.4,
+      props: [
+        { type: 'rect', x: -46, y: 0, w: 42, h: 28, r: 2, fill: '#3a3a44' },
+        { type: 'rect', x: -48, y: 27, w: 46, h: 7, r: 3, fill: '#4a4a56' }
+      ],
+      A: { hip: [2.2, 38.2], t: -5, h: 0, a: [-5, -4], l: { to: [48, 5], bend: 'u' }, lf: 90 },
+      B: { hip: [3.2, 14.2], t: -5, h: 0, a: [-5, -4], l: { to: [48, 5], bend: 'u' }, lf: 90 },
+      cues: ['Hands on the bench edge behind you, fingers forward', 'Bend your elbows to lower your hips', 'Push back up until arms are straight'],
+      easier: 'Keep your knees bent and feet close. Only go a little way down.',
+      muscles: 'Triceps and chest'
+    },
+    'hammer-curl': {
+      name: 'Hammer Curl', g: 'biceps', gym: 'Dumbbells', hl: ['ua'], props: [{ type: 'db' }],
+      A: S({ a: [4, 6], b: [0, 2] }),
+      B: S({ a: [10, 158], b: [6, 152] }),
+      cues: ['Palms facing each other, elbows by your sides', 'Curl the weights up to your shoulders', 'Lower slowly all the way'],
+      easier: 'Lighter weights, or curl one arm at a time.',
+      muscles: 'Biceps and forearms'
+    },
+    'cable-curl': {
+      name: 'Cable Curl', g: 'biceps', gym: 'Cable machine', hl: ['ua'],
+      props: [
+        { type: 'rect', x: 62, y: 0, w: 14, h: 150, r: 3, fill: '#3a3a44' },
+        { type: 'circle', c: [60, 12], r: 4 }
+      ],
+      dyn: [{ type: 'cable', from: [60, 12] }, { type: 'bar' }],
+      A: S({ a: [4, 8], b: [2, 6] }),
+      B: S({ a: [10, 160], b: [8, 156] }),
+      cues: ['Short bar on the low pulley, stand facing the machine', 'Curl the bar to your chest, elbows still', 'Lower slowly'],
+      easier: 'Lower the weight and slow the movement.',
+      muscles: 'Biceps'
+    },
+    'back-extension': {
+      name: 'Back Extension', g: 'pull', gym: 'Back extension bench', hl: ['back', 'glutes', 'hams'], period: 2.8, cam: [0.5, 0.2],
+      props: [
+        { type: 'rect', x: -70, y: 0, w: 100, h: 5, r: 2, fill: '#3a3a44' },
+        { type: 'line', p: [[-60, 4], [4, 48]], w: 6 },
+        { type: 'line', p: [[2, 46], [14, 60]], w: 11, c: '#4a4a56' },
+        { type: 'line', p: [[-62, 4], [-50, 20]], w: 6, c: '#4a4a56' }
+      ],
+      A: { hip: [0, 60], t: 150, h: 160, arel: true, a: [20, 160], l: { to: [-51, 9] }, lf: 130 },
+      B: { hip: [0, 60], t: 45, h: 50, arel: true, a: [20, 160], l: { to: [-51, 9] }, lf: 130 },
+      cues: ['Hips on the pad, heels hooked under the rollers', 'Lower your chest toward the floor with a flat back', 'Lift until your body is in one straight line'],
+      easier: 'Smaller range, and do not lift higher than straight.',
+      muscles: 'Lower back, glutes and hamstrings'
+    },
     // ---------- Gym: machines, cables, dumbbells ----------
     'leg-press': {
       name: 'Leg Press', g: 'squat', gym: 'Machine', hl: ['legs', 'glutes'], period: 3, cam: [-0.55, 0.3],
@@ -477,7 +559,7 @@
   const GROUP = { 'chair-squat': 'squat', 'squat': 'squat', 'split-squat': 'squat', 'step-up': 'squat', 'calf-raise': 'squat',
     'glute-bridge': 'hinge', 'good-morning': 'hinge', 'rdl': 'hinge',
     'wall-pushup': 'push', 'incline-pushup': 'push', 'pushup': 'push', 'shoulder-press': 'push',
-    'row': 'pull', 'bicep-curl': 'pull',
+    'row': 'pull', 'bicep-curl': 'biceps',
     'dead-bug': 'core', 'bird-dog': 'core', 'knee-plank': 'core', 'plank': 'core',
     'march': 'cardio', 'high-knee-march': 'cardio', 'knee-drive': 'cardio', 'walk': 'cardio',
     'cat-cow': 'mobility', 'childs-pose': 'mobility' };
@@ -485,6 +567,10 @@
   Object.keys(EX).forEach((k) => { const e = EX[k]; e.key = k; if (!e.g) e.g = GROUP[k] || 'other'; if (!e.gym && GEAR[k]) e.gym = GEAR[k]; });
 
   const SETUP = {
+ "tricep-pushdown": ["Attach a rope or short bar to the top pulley", "Stand close with a slight forward lean", "Start with a light weight on the stack"],
+ "cable-curl": ["Attach a short straight bar to the low pulley", "Stand one small step back from the machine"],
+ "back-extension": ["Set the hip pad just below your hip bones", "Hook your heels under the foot rollers"],
+ "db-bench-press": ["Sit on the end of the bench with the dumbbells on your thighs", "Lie back and bring them to your chest together", "Use a flat bench for beginners"],
  "leg-press": [
   "Set the back rest so your knees bend to about 90° at the bottom",
   "Feet flat, hip-width, in the middle of the platform",
@@ -558,7 +644,7 @@
  ]
 };
   Object.keys(SETUP).forEach((k) => { if (EX[k]) EX[k].setup = SETUP[k]; });
-  const SWAP_EXTRA = { cardio: ['step-up', 'db-step-up'] };
+  const SWAP_EXTRA = { cardio: ['step-up', 'db-step-up'], biceps: ['row', 'seated-row', 'lat-pulldown'], triceps: ['pushup', 'incline-pushup', 'chest-press', 'db-bench-press'] };
   function alternatives(name) {
     const k = keyFor(name); if (!k) return [];
     const g = EX[k].g;

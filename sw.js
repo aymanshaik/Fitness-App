@@ -1,6 +1,6 @@
 // EMOM Fitness service worker — makes the app load offline.
 // Bump CACHE_VERSION whenever you change index.html so phones fetch the new version.
-const CACHE_VERSION = 'emom-v8';
+const CACHE_VERSION = 'emom-v9';
 const ASSETS = [
   './',
   './index.html',

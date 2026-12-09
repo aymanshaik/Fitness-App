@@ -153,7 +153,7 @@ function buildStatic(ex, M, g) {
       const x1 = p.x1 !== undefined ? p.x1 : -100, x2 = p.x2 !== undefined ? p.x2 : 100;
       const m = box(x2 - x1, 1.6, 64, M.mat); m.position.set((x1 + x2) / 2, 0.8, 0); g.add(m);
     }
-    if (p.type === 'wall') { const m = box(8, 170, 160, M.pad); m.position.set(p.x + 4, 85, 0); g.add(m); }
+    if (p.type === 'wall') { const m = box(8, 170, 90, M.pad); m.position.set(p.x + 4, 85, 0); g.add(m); }
     if (p.type === 'bench' || p.type === 'step') {
       const top = box(p.x2 - p.x1, 7, 38, M.pad); top.position.set((p.x1 + p.x2) / 2, p.h - 3.5, 0); g.add(top);
       const base = box(p.x2 - p.x1 - 6, p.h - 7, 32, M.frame); base.position.set((p.x1 + p.x2) / 2, (p.h - 7) / 2, 0); g.add(base);

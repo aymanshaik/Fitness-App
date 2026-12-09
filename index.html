@@ -1213,37 +1213,46 @@ const PM_T={
   }
 };
 const FOCUS_LABEL={full:'Full Body',legs:'Legs',chest:'Chest',back:'Back',biceps:'Biceps',triceps:'Triceps'};
-// Focus days: 3 focus moves + 1 big compound + core (large muscles matter most for insulin resistance).
-const PM_FOCUS={
+// Focus days use ONLY the picked areas. Pools are ordered from most to least beginner friendly.
+const PM_POOL={
   gym:{
-    legs:{a:['leg-press','leg-curl','hip-thrust','leg-extension','dead-bug'],b:['goblet-squat','rdl','db-step-up','calf-raise','bird-dog']},
-    chest:{a:['chest-press','db-bench-press','incline-pushup','leg-press','dead-bug'],b:['db-bench-press','chest-press','pushup','goblet-squat','knee-plank']},
-    back:{a:['lat-pulldown','seated-row','row','leg-press','bird-dog'],b:['seated-row','lat-pulldown','back-extension','goblet-squat','dead-bug']},
-    biceps:{a:['bicep-curl','cable-curl','hammer-curl','lat-pulldown','leg-press'],b:['hammer-curl','bicep-curl','seated-row','cable-curl','goblet-squat']},
-    triceps:{a:['tricep-pushdown','overhead-extension','bench-dip','chest-press','leg-press'],b:['overhead-extension','tricep-pushdown','db-bench-press','bench-dip','goblet-squat']}
+    legs:['leg-press','goblet-squat','leg-curl','hip-thrust','leg-extension','rdl','db-step-up','calf-raise','split-squat'],
+    chest:['chest-press','db-bench-press','incline-pushup','pushup'],
+    back:['lat-pulldown','seated-row','row','back-extension'],
+    biceps:['bicep-curl','cable-curl','hammer-curl'],
+    triceps:['tricep-pushdown','overhead-extension','bench-dip','close-grip-pushup']
   },
   home:{
-    legs:{a:['chair-squat','glute-bridge','split-squat','calf-raise','dead-bug'],b:['squat','good-morning','step-up','glute-bridge','bird-dog']},
-    chest:{a:['incline-pushup','wall-pushup','pushup','chair-squat','dead-bug'],b:['wall-pushup','incline-pushup','bench-dip','squat','knee-plank']},
-    back:{a:['row','bird-dog','good-morning','chair-squat','dead-bug'],b:['row','glute-bridge','bird-dog','good-morning','knee-plank']},
-    biceps:{a:['bicep-curl','hammer-curl','row','chair-squat','dead-bug'],b:['hammer-curl','bicep-curl','row','glute-bridge','bird-dog']},
-    triceps:{a:['bench-dip','overhead-extension','wall-pushup','chair-squat','dead-bug'],b:['overhead-extension','bench-dip','incline-pushup','glute-bridge','knee-plank']}
+    legs:['chair-squat','glute-bridge','split-squat','squat','good-morning','step-up','calf-raise'],
+    chest:['incline-pushup','wall-pushup','pushup'],
+    back:['row','bird-dog','good-morning'],
+    biceps:['bicep-curl','hammer-curl'],
+    triceps:['bench-dip','overhead-extension','close-grip-pushup']
   }
 };
+const PM_FOCUS=PM_POOL;
 function pmFocusList(){let f=DB.pmos.focus;if(!f||f==='full')return ['full'];if(!Array.isArray(f))f=[f];f=f.filter(x=>PM_FOCUS.gym[x]);return f.length?f:['full'];}
 function pmFocus(){return pmFocusList().join('_')}
 function pmFocusName(){const l=pmFocusList();return l.length>2?l.map(x=>FOCUS_LABEL[x]).slice(0,-1).join(', ')+' & '+FOCUS_LABEL[l[l.length-1]]:l.map(x=>FOCUS_LABEL[x]).join(' & ');}
-// Combine the picked focus areas into one session: focus moves taken in turn from each area, then one big move and core.
+// Combine the picked areas: moves are taken in turn from each area so the session stays balanced.
+// Day B starts each area's list halfway through so the two days differ. Gym pools skip equipment the gym lacks.
 function pmFocusMoves(loc,key){
   const l=pmFocusList();if(l[0]==='full')return PM_T[loc][key].moves;
-  const lists=l.map(f=>PM_FOCUS[loc][f][key]);
-  const want=l.length===1?3:(l.length===2?4:5);
+  let pools=l.map(f=>{
+    let p=PM_POOL[loc][f].slice();
+    if(loc==='gym'){
+      let ok=p.filter(m=>canDo(m));
+      if(ok.length<3)PM_POOL.home[f].forEach(m=>{if(ok.length<3&&!ok.includes(m)&&canDo(m))ok.push(m);});
+      if(ok.length<2)PM_POOL.home[f].forEach(m=>{if(!ok.includes(m))ok.push(m);});
+      p=ok;
+    }
+    if(key==='b'&&p.length>1){const k=Math.ceil(p.length/2);p=p.slice(k).concat(p.slice(0,k));}
+    return p;
+  });
+  const total=pools.reduce((a,p)=>a+p.length,0);
+  const want=Math.min(total,l.length===1?5:6);
   const out=[];let i=0;
-  const start=key==='b'?1:0;
-  while(out.length<want&&i<3){for(let j=0;j<lists.length&&out.length<want;j++){const m=lists[(j+start)%lists.length][i];if(m&&!out.includes(m))out.push(m);}i++;}
-  const extras=[lists[0][3],...lists.map(x=>x[3]),lists[0][4],...lists.map(x=>x[4])];
-  let big=extras.slice(0,lists.length+1).find(m=>!out.includes(m));if(big)out.push(big);
-  let core=extras.slice(lists.length+1).find(m=>!out.includes(m));if(core)out.push(core);
+  while(out.length<want&&i<10){pools.forEach(p=>{if(out.length<want&&p[i]&&!out.includes(p[i]))out.push(p[i]);});i++;}
   return out;
 }
 const PM_SWAP={
@@ -1269,7 +1278,12 @@ function pmRecStage(){
 }
 function pmStage(){return DB.pmos.stage||pmRecStage()}
 function pmLoc(){return DB.pmos.loc||'gym'}
-function pmSwaps(){if(!DB.pmos.swaps)DB.pmos.swaps={};return DB.pmos.swaps}
+function pmSwaps(){
+  if(!DB.pmos.swaps)DB.pmos.swaps={};
+  // v2 focus days changed which move sits in each slot, so old focus-day swaps are cleared once.
+  if(!DB.pmos.swapV2){Object.keys(DB.pmos.swaps).forEach(k=>{if(k.split(':').length===4)delete DB.pmos.swaps[k];});DB.pmos.swapV2=true;save();}
+  return DB.pmos.swaps;
+}
 function pmWorkout(key,locArg){
   const loc=locArg||pmLoc(),stage=pmStage(),swap=loc==='home'?PM_SWAP[stage]:{},focus=pmFocus();
   let t=PM_T[loc][key];
@@ -1277,11 +1291,20 @@ function pmWorkout(key,locArg){
   if(fx){const nm=pmFocusList().length>2?'Mixed Focus':pmFocusName();t={...t,name:`${nm} ${key.toUpperCase()}`,tag:`${pmFocusName()} focus${loc==='gym'?' · gym':''}`,moves:pmFocusMoves(loc,key)};}
   const sk=(i)=>fx?`${loc}:${focus}:${key}:${i}`:`${loc}:${key}:${i}`;
   const sw=pmSwaps();
-  const used=new Set();let adjusted=0;
-  const keys=t.moves.map((m,i)=>{
-    let k=sw[sk(i)];
-    if(!k){k=swap[m]||m;if(loc==='gym'&&!canDo(k)){const alt=autoPick(k,used);if(alt!==k)adjusted++;k=alt;}}
-    used.add(k);return k;
+  let adjusted=0;
+  // 1) apply the user's own swaps and the intensity swaps
+  const keys=t.moves.map((m,i)=>sw[sk(i)]||swap[m]||m);
+  // 2) gym: replace anything the gym lacks
+  if(loc==='gym'&&!fx)keys.forEach((k,i)=>{if(!sw[sk(i)]&&!canDo(k)){const alt=autoPick(k,new Set(keys));if(alt!==k){keys[i]=alt;adjusted++;}}});
+  // 3) never repeat a move: fall back to the original, then to another move of the same type
+  const used=new Set();
+  keys.forEach((k,i)=>{
+    if(used.has(k)){
+      const m=t.moves[i];
+      const opts=[m,...Figures.alternatives(m)].filter(x=>!used.has(x)&&!keys.slice(i+1).includes(x)&&(loc!=='gym'||fx||canDo(x))&&(!fx||Figures.get(x).g===Figures.get(m).g));
+      if(opts.length)keys[i]=opts[0];
+    }
+    used.add(keys[i]);
   });
   const names=keys.map(k=>Figures.get(k).name);
   const base={adjusted,id:fx?`pmos-${loc}-${focus}-${key}`:`pmos-${loc}-${key}`,tkey:key,fx,focus,moves:t.moves,loc,name:t.name,cat:'PMOS',group:'PMOS',exercises:names,keys,kcal:t.kcal,kind:KIND[key],swappable:!t.fixed};
@@ -1535,7 +1558,7 @@ function pmRenderInputs(){
   document.querySelectorAll('#pm-focus .sel').forEach(s=>{s.classList.toggle('on',fl.includes(s.dataset.v));s.innerHTML=FOCUS_LABEL[s.dataset.v]+(s.dataset.v==='full'?'<span class="rec">REC</span>':'');});
   document.getElementById('pm-focus-hint').textContent=fl[0]==='full'
     ?'Full body works the most muscle each session, which helps insulin resistance most. Recommended to start. Pick one or more areas instead to focus your strength days.'
-    :`Strength days focus on ${pmFocusName().toLowerCase()}. Each still includes one big leg or back move plus core, because large muscles do the most for blood sugar. Tap an area again to remove it.`;
+    :`Strength days only use ${pmFocusName().toLowerCase()} moves. Tap an area again to remove it.${pmFocusList().includes('legs')?'':' Tip: adding Legs or picking Full Body on some days helps blood sugar the most, because leg muscles are the biggest.'}`;
   document.getElementById('pm-len-hint').textContent=DB.pmos.len>=45?'Longer sessions repeat the circuit more times. Have water handy and take an extra break whenever you need it.':'';
   document.querySelectorAll('#pm-days .sel').forEach(s=>s.classList.toggle('on',+s.dataset.v===P.days));
   document.querySelectorAll('#pm-len .sel').forEach(s=>s.classList.toggle('on',+s.dataset.v===P.len));

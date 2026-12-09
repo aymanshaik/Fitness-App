@@ -109,7 +109,7 @@
       muscles: 'Glutes and hamstrings'
     },
     'wall-pushup': {
-      name: 'Wall Push-up', hl: ['arms', 'chest'], props: [{ type: 'wall', x: 85 }], pinHands: true,
+      name: 'Wall Push-up', hl: ['arms', 'chest'], props: [{ type: 'wall', x: 85 }], pinHands: true, cam: [-0.75, 0.22],
       A: { hip: [18.6, 74.5], t: 15, h: 15, a: [100, 92], l: { to: [0, 5] }, r: { to: [-2, 5] } },
       B: { hip: [33.8, 68.6], t: 28, h: 28, a: [100, 92], l: { to: [0, 5] }, r: { to: [-2, 5] } },
       handBend: 'd',
@@ -128,8 +128,8 @@
     },
     'pushup': {
       name: 'Push-up', hl: ['arms', 'chest'], props: [{ type: 'mat' }], pinHands: true,
-      A: { hip: [4.7, 36.5], t: 68, h: 74, a: [0, 0], l: { to: [-62, 9] }, lf: 25 },
-      B: { hip: [9.6, 18], t: 82, h: 86, a: [0, 0], l: { to: [-62, 9] }, lf: 25 },
+      A: { hip: [4.7, 36.5], t: 68, h: 74, a: [0, 0], l: { to: [-62, 12] }, lf: 25 },
+      B: { hip: [9.6, 18], t: 82, h: 86, a: [0, 0], l: { to: [-62, 12] }, lf: 25 },
       handBend: 'b',
       cues: ['Hands under shoulders', 'Brace your tummy, body straight', 'Lower with control, push the floor away'],
       easier: 'Do Incline Push-ups on a bench, or drop to your knees.',
@@ -145,8 +145,8 @@
     },
     'plank': {
       name: 'Plank', hl: ['core'], props: [{ type: 'mat' }], period: 3.6,
-      A: { hip: [0.8, 22.6], t: 79, h: 84, a: [0, 90], l: { to: [-70, 9] }, lf: 20 },
-      B: { hip: [0.8, 24.6], t: 78, h: 82, a: [0, 90], l: { to: [-70, 9] }, lf: 20 },
+      A: { hip: [0.8, 22.6], t: 79, h: 84, a: [0, 90], l: { to: [-70, 12] }, lf: 20 },
+      B: { hip: [0.8, 24.6], t: 78, h: 82, a: [0, 90], l: { to: [-70, 12] }, lf: 20 },
       cues: ['Elbows under shoulders, on your toes', 'Body in one straight line', 'Squeeze glutes and tummy, breathe'],
       easier: 'Drop to a Knee Plank.',
       muscles: 'Core'
@@ -154,23 +154,23 @@
     'dead-bug': {
       name: 'Dead Bug', hl: ['core'], props: [{ type: 'mat' }], period: 3,
       A: { hip: [20, 10], t: -90, h: -90, a: [180, 180], b: [180, 180], l: [180, 90], r: [180, 90], lf: 180, rf: 180 },
-      B: { hip: [20, 10], t: -90, h: -90, a: [-100, -100], b: [180, 180], l: [180, 90], r: [96, 96], lf: 180, rf: 96 },
+      B: { hip: [20, 10], t: -90, h: -90, a: [262, 262], b: [180, 180], l: [180, 90], r: [96, 96], lf: 180, rf: 96 },
       cues: ['Lie on your back, arms up, knees over hips', 'Lower one arm and the opposite leg slowly', 'Keep your lower back pressed into the floor'],
       easier: 'Move only the legs, tapping a heel to the floor.',
       muscles: 'Core'
     },
     'bird-dog': {
       name: 'Bird Dog', hl: ['core', 'glutes'], props: [{ type: 'mat' }], period: 3.2,
-      A: { hip: [-20, 42], t: 73, h: 80, a: [0, 0], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, r: { to: [-56, 7], bend: 'f' }, lf: -90, rf: -90 },
-      B: { hip: [-20, 42], t: 73, h: 84, a: [96, 96], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, r: { to: [-92, 44], bend: 'f' }, lf: -90, rf: -92 },
+      A: { hip: [-20, 42], t: 73, h: 80, a: [0, 0], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, r: [0, -90], lf: -90, rf: -90 },
+      B: { hip: [-20, 42], t: 73, h: 84, a: [96, 96], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, r: [-92, -92], lf: -90, rf: -92 },
       cues: ['Hands under shoulders, knees under hips', 'Reach one arm forward and the opposite leg back', 'Keep hips level, return slowly, swap sides'],
       easier: 'Slide just the leg back, keep both hands down.',
       muscles: 'Core, back and glutes'
     },
     'good-morning': {
       name: 'Hip Hinge', hl: ['hams', 'glutes'], period: 2.8,
-      A: S({ arel: true, a: [25, 160], b: [20, 155] }),
-      B: S({ hip: [-19, 71], t: 70, arel: true, a: [25, 160], b: [20, 155] }),
+      A: S({ arel: true, a: [28, 172], b: [24, 170] }),
+      B: S({ hip: [-19, 71], t: 70, arel: true, a: [28, 172], b: [24, 170] }),
       cues: ['Hands on chest, soft knees', 'Push your hips back, flat back', 'Squeeze glutes to stand tall'],
       easier: 'Hinge only a little and keep your hands on your thighs.',
       muscles: 'Hamstrings and glutes'
@@ -185,8 +185,8 @@
     },
     'split-squat': {
       name: 'Split Squat', hl: ['legs', 'glutes'],
-      A: { hip: [-3, 73], t: 2, a: [6, 6], b: [2, 2], l: { to: [30, 5], bend: 'f' }, r: { to: [-38, 9], bend: 'd' }, lf: 90, rf: 30 },
-      B: { hip: [-5, 41], t: 3, a: [8, 8], b: [4, 4], l: { to: [30, 5], bend: 'f' }, r: { to: [-38, 9], bend: 'd' }, lf: 90, rf: 30 },
+      A: { hip: [-3, 73], t: 2, a: [6, 6], b: [2, 2], l: { to: [30, 5], bend: 'f' }, r: { to: [-38, 11], bend: 'd' }, lf: 90, rf: 30 },
+      B: { hip: [-5, 41], t: 3, a: [8, 8], b: [4, 4], l: { to: [30, 5], bend: 'f' }, r: { to: [-38, 11], bend: 'd' }, lf: 90, rf: 30 },
       cues: ['One foot forward, one back, on the back toes', 'Lower straight down, both knees bend', 'Push through the front heel to rise'],
       easier: 'Hold a chair or wall for balance and only go halfway.',
       muscles: 'Thighs and glutes'
@@ -249,8 +249,8 @@
     },
     'walk': {
       name: 'Brisk Walk', hl: ['legs'], period: 1.2,
-      A: { hip: [0, 74], t: 4, l: [25, 10], r: [-20, -35], lf: 100, rf: 50, a: [-25, -12], b: [30, 55] },
-      B: { hip: [0, 74], t: 4, l: [-20, -35], r: [25, 10], lf: 50, rf: 100, a: [30, 55], b: [-25, -12] },
+      A: { hip: [0, 75], t: 4, l: [25, 10], r: [-20, -35], lf: 100, rf: 50, a: [-25, -12], b: [30, 55] },
+      B: { hip: [0, 75], t: 4, l: [-20, -35], r: [25, 10], lf: 50, rf: 100, a: [30, 55], b: [-25, -12] },
       cues: ['Walk at a pace where you can talk but not sing', 'Swing your arms', 'Best within 30 minutes after a meal'],
       easier: 'Walk slower and shorter, then build up.',
       muscles: 'Legs and heart'
@@ -273,8 +273,8 @@
     },
     'childs-pose': {
       name: "Child's Pose Rock", hl: ['back', 'glutes'], props: [{ type: 'mat' }], period: 5,
-      A: { hip: [-20, 42], t: 73, h: 80, a: [0, 0], b: [0, 0], l: { to: [-56, 7], bend: 'f' }, lf: -90 },
-      B: { hip: [-46, 24], t: 96, h: 94, a: [72, 85], b: [72, 85], l: { to: [-56, 7], bend: 'f' }, lf: -90 },
+      A: { hip: [-20, 42], t: 73, h: 80, a: { to: [46, 8], bend: 'd' }, l: [0, -90], lf: -90 },
+      B: { hip: [-48, 28], t: 96, h: 94, a: { to: [46, 8], bend: 'd' }, l: [51.8, -90], lf: -90 },
       cues: ['Start on hands and knees', 'Sit your hips back toward your heels', 'Reach arms forward, breathe deeply'],
       easier: 'Put a pillow under your hips or chest.',
       muscles: 'Back and hips (stretch)'
@@ -286,11 +286,19 @@
         { type: 'rect', x: -78, y: 19, w: 104, h: 7, r: 3, fill: '#4a4a56' },
         { type: 'db' }
       ],
-      A: { hip: [0, 33], t: -90, h: -90, a: { to: [-44, 52], bend: 'b' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
-      B: { hip: [0, 33], t: -90, h: -90, a: { to: [-46, 82], bend: 'b' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
+      A: { hip: [0, 33], t: -90, h: -90, a: { to: [-40, 52], bend: 'd' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
+      B: { hip: [0, 33], t: -90, h: -90, a: { to: [-46, 82], bend: 'd' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
       cues: ['Lie on the bench, dumbbells at chest level', 'Press them up until arms are straight', 'Lower slowly back to your chest'],
       easier: 'Lighter dumbbells, or use the Chest Press Machine.',
       muscles: 'Chest, shoulders and triceps'
+    },
+    'close-grip-pushup': {
+      name: 'Close-Grip Push-up', g: 'triceps', hl: ['ua', 'chest'], props: [{ type: 'mat' }], pinHands: true, handBend: 'b',
+      A: { hip: [4.7, 36.5], t: 68, h: 74, a: [0, 0], l: { to: [-62, 12] }, lf: 25 },
+      B: { hip: [9.6, 18], t: 82, h: 86, a: [0, 0], l: { to: [-62, 12] }, lf: 25 },
+      cues: ['Hands just inside shoulder width', 'Elbows brush your sides as you lower', 'Push back up, body in one straight line'],
+      easier: 'Do it with hands on a bench or the wall, or drop to your knees.',
+      muscles: 'Triceps and chest'
     },
     'tricep-pushdown': {
       name: 'Tricep Pushdown', g: 'triceps', gym: 'Cable machine', hl: ['ua'], period: 2.2,
@@ -308,7 +316,7 @@
     'overhead-extension': {
       name: 'Overhead Tricep Extension', g: 'triceps', gym: 'Dumbbell', hl: ['ua'], period: 2.4,
       dyn: [{ type: 'goblet' }],
-      A: S({ a: [172, -15], b: [170, -18] }),
+      A: S({ a: [172, 335], b: [170, 332] }),
       B: S({ a: [172, 176], b: [170, 174] }),
       cues: ['Hold one dumbbell overhead with both hands', 'Bend your elbows to lower it behind your head', 'Straighten your arms to lift it back up'],
       easier: 'Sit on a bench with back support and use a light dumbbell.',
@@ -317,11 +325,11 @@
     'bench-dip': {
       name: 'Bench Dip', g: 'triceps', gym: 'Bench', hl: ['ua', 'chest'], pinHands: true, handBend: 'b', period: 2.4,
       props: [
-        { type: 'rect', x: -46, y: 0, w: 42, h: 28, r: 2, fill: '#3a3a44' },
-        { type: 'rect', x: -48, y: 27, w: 46, h: 7, r: 3, fill: '#4a4a56' }
+        { type: 'rect', x: -54, y: 0, w: 42, h: 28, r: 2, fill: '#3a3a44' },
+        { type: 'rect', x: -56, y: 27, w: 46, h: 7, r: 3, fill: '#4a4a56' }
       ],
-      A: { hip: [2.2, 38.2], t: -5, h: 0, a: [-5, -4], l: { to: [48, 5], bend: 'u' }, lf: 90 },
-      B: { hip: [3.2, 14.2], t: -5, h: 0, a: [-5, -4], l: { to: [48, 5], bend: 'u' }, lf: 90 },
+      A: { hip: [2.2, 38.2], t: -5, h: 0, a: [-12, -10], l: { to: [48, 5], bend: 'u' }, lf: 90 },
+      B: { hip: [3.2, 14.2], t: -5, h: 0, a: [-12, -10], l: { to: [48, 5], bend: 'u' }, lf: 90 },
       cues: ['Hands on the bench edge behind you, fingers forward', 'Bend your elbows to lower your hips', 'Push back up until arms are straight'],
       easier: 'Keep your knees bent and feet close. Only go a little way down.',
       muscles: 'Triceps and chest'
@@ -351,12 +359,12 @@
       name: 'Back Extension', g: 'pull', gym: 'Back extension bench', hl: ['back', 'glutes', 'hams'], period: 2.8, cam: [0.5, 0.2],
       props: [
         { type: 'rect', x: -70, y: 0, w: 100, h: 5, r: 2, fill: '#3a3a44' },
-        { type: 'line', p: [[-60, 4], [4, 48]], w: 6 },
-        { type: 'line', p: [[2, 46], [14, 60]], w: 11, c: '#4a4a56' },
-        { type: 'line', p: [[-62, 4], [-50, 20]], w: 6, c: '#4a4a56' }
+        { type: 'line', p: [[-60, 4], [4, 54]], w: 6 },
+        { type: 'line', p: [[2, 52], [14, 66]], w: 11, c: '#4a4a56' },
+        { type: 'line', p: [[-62, 10], [-50, 26]], w: 6, c: '#4a4a56' }
       ],
-      A: { hip: [0, 60], t: 150, h: 160, arel: true, a: [20, 160], l: { to: [-51, 9] }, lf: 130 },
-      B: { hip: [0, 60], t: 45, h: 50, arel: true, a: [20, 160], l: { to: [-51, 9] }, lf: 130 },
+      A: { hip: [0, 67], t: 145, h: 150, arel: true, a: [20, 160], l: { to: [-51, 16] }, lf: 130 },
+      B: { hip: [0, 67], t: 45, h: 50, arel: true, a: [20, 160], l: { to: [-51, 16] }, lf: 130 },
       cues: ['Hips on the pad, heels hooked under the rollers', 'Lower your chest toward the floor with a flat back', 'Lift until your body is in one straight line'],
       easier: 'Smaller range, and do not lift higher than straight.',
       muscles: 'Lower back, glutes and hamstrings'
@@ -396,8 +404,8 @@
         { type: 'mat', x1: -36, x2: 60 }
       ],
       dyn: [{ type: 'hipdb' }],
-      A: { hip: [6, 10], t: -65, h: -50, a: { to: [8, 20], bend: 'u' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
-      B: { hip: [8, 40], t: -96, h: -72, a: { to: [10, 50], bend: 'u' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
+      A: { hip: [6, 10], t: -65, h: -50, a: { to: [8, 20], bend: 'd' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
+      B: { hip: [8, 40], t: -96, h: -72, a: { to: [10, 50], bend: 'd' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
       cues: ['Upper back on the bench, dumbbell on your hips', 'Feet flat, knees bent', 'Squeeze glutes to lift hips level with the bench'],
       easier: 'Do it with no weight, or use the hip thrust machine if free.',
       muscles: 'Glutes and hamstrings'
@@ -477,8 +485,8 @@
         { type: 'circle', c: [-38, 34], r: 4 }
       ],
       dyn: [{ type: 'roller', pivot: [-38, 34], side: -1 }],
-      A: { hip: [0, 38], t: 92, h: 100, a: { to: [50, 18], bend: 'f' }, l: [-90, -90], lf: -100 },
-      B: { hip: [0, 38], t: 92, h: 100, a: { to: [50, 18], bend: 'f' }, l: [-90, 150], lf: -160 },
+      A: { hip: [0, 38], t: 92, h: 100, a: { to: [50, 18], bend: 'b' }, l: [-90, -90], lf: -100 },
+      B: { hip: [0, 38], t: 92, h: 100, a: { to: [50, 18], bend: 'b' }, l: [-90, -210], lf: -160 },
       cues: ['Lie face down, pad just above your heels', 'Curl your heels toward your glutes', 'Lower slowly, hips stay on the bench'],
       easier: 'Light weight, or try the seated leg curl.',
       muscles: 'Hamstrings'
@@ -492,7 +500,7 @@
       ],
       dyn: [{ type: 'cable', from: [60, 12], at: 'na' }, { type: 'cuff' }],
       A: { hip: [0, 77], t: 20, h: 24, a: { to: [46, 94], bend: 'd' }, l: [-4, -6], r: [0, 0], lf: 90, rf: 90 },
-      B: { hip: [0, 77], t: 24, h: 28, a: { to: [46, 94], bend: 'd' }, l: [-40, -30], r: [0, 0], lf: 60, rf: 90 },
+      B: { hip: [0, 77], t: 24, h: 28, a: { to: [46, 94], bend: 'd' }, l: [-40, -48], r: [0, 0], lf: 60, rf: 90 },
       cues: ['Ankle strap on, hold the machine, slight lean', 'Kick the leg straight back, squeeze your glute', 'Return slowly, switch legs halfway'],
       easier: 'Lighter weight and a smaller kick.',
       muscles: 'Glutes'

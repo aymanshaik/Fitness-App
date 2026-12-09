@@ -278,8 +278,294 @@
       cues: ['Start on hands and knees', 'Sit your hips back toward your heels', 'Reach arms forward, breathe deeply'],
       easier: 'Put a pillow under your hips or chest.',
       muscles: 'Back and hips (stretch)'
+    },
+    // ---------- Gym: machines, cables, dumbbells ----------
+    'leg-press': {
+      name: 'Leg Press', g: 'squat', gym: 'Machine', hl: ['legs', 'glutes'], period: 3, cam: [-0.55, 0.3],
+      props: [
+        { type: 'rect', x: -76, y: 0, w: 140, h: 6, r: 3, fill: '#3a3a44' },
+        { type: 'line', p: [[-20, 4], [-20, 18]], w: 6 },
+        { type: 'rect', x: -36, y: 17, w: 30, h: 6, r: 3, fill: '#4a4a56' },
+        { type: 'line', p: [[-26, 22], [-64, 58]], w: 10, c: '#4a4a56' },
+        { type: 'line', p: [[-2, 38], [44, 100]], w: 5 },
+        { type: 'line', p: [[44, 100], [56, 4]], w: 4 }
+      ],
+      dyn: [{ type: 'lp-plate', d: [0.6, 0.8] }],
+      A: { hip: [-20, 30], t: -48, h: -30, a: { to: [-14, 30], bend: 'd' }, l: { to: [4, 62], bend: 'u' }, r: { to: [1, 64], bend: 'u' }, lf: -127 },
+      B: { hip: [-20, 30], t: -48, h: -30, a: { to: [-14, 30], bend: 'd' }, l: { to: [18, 81], bend: 'u' }, r: { to: [15, 83], bend: 'u' }, lf: -127 },
+      cues: ['Sit back into the pad, feet hip-width on the platform', 'Lower until knees are near your chest', 'Push through your heels, stop before knees lock'],
+      easier: 'Use a light weight and a smaller range.',
+      muscles: 'Thighs and glutes'
+    },
+    'goblet-squat': {
+      name: 'Goblet Squat', g: 'squat', gym: 'Dumbbell', hl: ['legs', 'glutes'],
+      dyn: [{ type: 'goblet' }],
+      A: S({ arel: true, a: [20, 165], b: [18, 160] }),
+      B: S({ hip: [-22, 39], t: 38, arel: true, a: [20, 165], b: [18, 160] }),
+      cues: ['Hold one dumbbell upright at your chest', 'Sit hips back and down, chest tall', 'Drive through your heels to stand'],
+      easier: 'Squat to a bench behind you.',
+      muscles: 'Thighs and glutes'
+    },
+    'hip-thrust': {
+      name: 'Hip Thrust', g: 'hinge', gym: 'Bench + dumbbell', hl: ['glutes', 'hams'], period: 2.8,
+      props: [
+        { type: 'rect', x: -80, y: 0, w: 42, h: 20, r: 2, fill: '#3a3a44' },
+        { type: 'rect', x: -82, y: 19, w: 46, h: 7, r: 3, fill: '#55555f' },
+        { type: 'mat', x1: -36, x2: 60 }
+      ],
+      dyn: [{ type: 'hipdb' }],
+      A: { hip: [6, 10], t: -65, h: -50, a: { to: [8, 20], bend: 'u' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
+      B: { hip: [8, 40], t: -96, h: -72, a: { to: [10, 50], bend: 'u' }, l: { to: [36, 5], bend: 'u' }, lf: 90 },
+      cues: ['Upper back on the bench, dumbbell on your hips', 'Feet flat, knees bent', 'Squeeze glutes to lift hips level with the bench'],
+      easier: 'Do it with no weight, or use the hip thrust machine if free.',
+      muscles: 'Glutes and hamstrings'
+    },
+    'chest-press': {
+      name: 'Chest Press Machine', g: 'push', gym: 'Machine', hl: ['chest', 'arms'],
+      props: [
+        { type: 'rect', x: -44, y: 0, w: 120, h: 5, r: 2, fill: '#3a3a44' },
+        { type: 'line', p: [[3, 4], [3, 32]], w: 6 },
+        { type: 'rect', x: -14, y: 31, w: 34, h: 6, r: 3, fill: '#4a4a56' },
+        { type: 'line', p: [[-10, 40], [-17, 100]], w: 10, c: '#4a4a56' },
+        { type: 'line', p: [[-28, 4], [-28, 122], [32, 132]], w: 6 }
+      ],
+      dyn: [{ type: 'lever', from: [32, 132] }, { type: 'grip' }],
+      A: { hip: [0, 44], t: -8, h: -4, a: { to: [14, 84], bend: 'd' }, l: { to: [36, 6], bend: 'u' }, r: { to: [32, 6], bend: 'u' } },
+      B: { hip: [0, 44], t: -8, h: -4, a: { to: [42, 86], bend: 'd' }, l: { to: [36, 6], bend: 'u' }, r: { to: [32, 6], bend: 'u' } },
+      cues: ['Set the seat so handles are at chest height', 'Back flat on the pad, push the handles forward', 'Return slowly until hands are by your chest'],
+      easier: 'Lower the weight, or do Incline Push-ups.',
+      muscles: 'Chest, shoulders and arms'
+    },
+    'lat-pulldown': {
+      name: 'Lat Pulldown', g: 'pull', gym: 'Cable machine', hl: ['back', 'ua'],
+      props: [
+        { type: 'rect', x: -30, y: 0, w: 100, h: 5, r: 2, fill: '#3a3a44' },
+        { type: 'line', p: [[2, 4], [2, 34]], w: 6 },
+        { type: 'rect', x: -14, y: 33, w: 32, h: 6, r: 3, fill: '#4a4a56' },
+        { type: 'rect', x: 22, y: 54, w: 20, h: 6, r: 3, fill: '#4a4a56' },
+        { type: 'line', p: [[42, 57], [60, 57]], w: 4 },
+        { type: 'line', p: [[60, 4], [60, 184], [8, 184]], w: 7 },
+        { type: 'circle', c: [8, 179], r: 5 }
+      ],
+      dyn: [{ type: 'cable', from: [8, 179] }, { type: 'bar' }],
+      A: { hip: [0, 46], t: -12, h: -6, a: { to: [6, 140], bend: 'd' }, l: { to: [36, 6], bend: 'u' }, r: { to: [33, 6], bend: 'u' } },
+      B: { hip: [0, 46], t: -14, h: -10, a: { to: [6, 101], bend: 'd' }, l: { to: [36, 6], bend: 'u' }, r: { to: [33, 6], bend: 'u' } },
+      cues: ['Knees under the pad, hands wider than shoulders', 'Pull the bar to your upper chest, elbows down', 'Let it rise slowly with arms straight'],
+      easier: 'Use a lighter weight, or a Seated Cable Row.',
+      muscles: 'Back and arms'
+    },
+    'seated-row': {
+      name: 'Seated Cable Row', g: 'pull', gym: 'Cable machine', hl: ['back', 'ua'], cam: [-0.5, 0.25],
+      props: [
+        { type: 'rect', x: -42, y: 14, w: 92, h: 8, r: 3, fill: '#4a4a56' },
+        { type: 'line', p: [[-34, 0], [-34, 14]], w: 5 }, { type: 'line', p: [[40, 0], [40, 14]], w: 5 },
+        { type: 'rect', x: 64, y: 10, w: 5, h: 34, r: 2, fill: '#55555f' },
+        { type: 'rect', x: 80, y: 0, w: 18, h: 120, r: 3, fill: '#3a3a44' },
+        { type: 'circle', c: [78, 46], r: 4 }
+      ],
+      dyn: [{ type: 'cable', from: [78, 46] }, { type: 'grip' }],
+      A: { hip: [0, 30], t: 16, h: 20, a: { to: [58, 50], bend: 'b' }, l: { to: [60, 22], bend: 'u' }, r: { to: [57, 24], bend: 'u' }, lf: 170 },
+      B: { hip: [0, 30], t: -6, h: -2, a: { to: [16, 58], bend: 'b' }, l: { to: [60, 22], bend: 'u' }, r: { to: [57, 24], bend: 'u' }, lf: 170 },
+      cues: ['Sit tall, feet on the plate, knees soft', 'Pull the handle to your belly, elbows back', 'Squeeze shoulder blades, then reach forward slowly'],
+      easier: 'Lighter weight, or a Dumbbell Row on a bench.',
+      muscles: 'Upper back and arms'
+    },
+    'leg-extension': {
+      name: 'Leg Extension', g: 'squat', gym: 'Machine', hl: ['legs'],
+      props: [
+        { type: 'rect', x: -40, y: 0, w: 100, h: 5, r: 2, fill: '#3a3a44' },
+        { type: 'line', p: [[8, 4], [8, 34]], w: 6 },
+        { type: 'rect', x: -14, y: 33, w: 50, h: 6, r: 3, fill: '#4a4a56' },
+        { type: 'line', p: [[-12, 40], [-16, 98]], w: 10, c: '#4a4a56' },
+        { type: 'circle', c: [36, 46], r: 4 }
+      ],
+      dyn: [{ type: 'roller', pivot: [36, 46], side: 1 }],
+      A: { hip: [0, 46], t: -6, h: -2, a: { to: [8, 40], bend: 'b' }, l: [90, 4], lf: 95 },
+      B: { hip: [0, 46], t: -6, h: -2, a: { to: [8, 40], bend: 'b' }, l: [90, 78], lf: 170 },
+      cues: ['Knees line up with the machine pivot', 'Straighten your legs to lift the pad', 'Lower slowly, do not let the weights crash'],
+      easier: 'Use a light weight and pause at the top.',
+      muscles: 'Front of thighs'
+    },
+    'leg-curl': {
+      name: 'Lying Leg Curl', g: 'hinge', gym: 'Machine', hl: ['hams'],
+      props: [
+        { type: 'rect', x: -70, y: 0, w: 140, h: 5, r: 2, fill: '#3a3a44' },
+        { type: 'line', p: [[-40, 4], [-40, 24]], w: 5 }, { type: 'line', p: [[40, 4], [40, 24]], w: 5 },
+        { type: 'rect', x: -50, y: 23, w: 110, h: 7, r: 3, fill: '#4a4a56' },
+        { type: 'circle', c: [-38, 34], r: 4 }
+      ],
+      dyn: [{ type: 'roller', pivot: [-38, 34], side: -1 }],
+      A: { hip: [0, 38], t: 92, h: 100, a: { to: [50, 18], bend: 'f' }, l: [-90, -90], lf: -100 },
+      B: { hip: [0, 38], t: 92, h: 100, a: { to: [50, 18], bend: 'f' }, l: [-90, 150], lf: -160 },
+      cues: ['Lie face down, pad just above your heels', 'Curl your heels toward your glutes', 'Lower slowly, hips stay on the bench'],
+      easier: 'Light weight, or try the seated leg curl.',
+      muscles: 'Hamstrings'
+    },
+    'cable-kickback': {
+      name: 'Cable Glute Kickback', g: 'hinge', gym: 'Cable machine', hl: ['glutes', 'hams'], period: 2.4,
+      props: [
+        { type: 'rect', x: 62, y: 0, w: 14, h: 140, r: 3, fill: '#3a3a44' },
+        { type: 'circle', c: [60, 12], r: 4 },
+        { type: 'line', p: [[60, 94], [44, 94]], w: 5 }
+      ],
+      dyn: [{ type: 'cable', from: [60, 12], at: 'na' }, { type: 'cuff' }],
+      A: { hip: [0, 77], t: 20, h: 24, a: { to: [46, 94], bend: 'd' }, l: [-4, -6], r: [0, 0], lf: 90, rf: 90 },
+      B: { hip: [0, 77], t: 24, h: 28, a: { to: [46, 94], bend: 'd' }, l: [-40, -30], r: [0, 0], lf: 60, rf: 90 },
+      cues: ['Ankle strap on, hold the machine, slight lean', 'Kick the leg straight back, squeeze your glute', 'Return slowly, switch legs halfway'],
+      easier: 'Lighter weight and a smaller kick.',
+      muscles: 'Glutes'
+    },
+    'db-step-up': {
+      name: 'Dumbbell Step-Up', g: 'squat', gym: 'Box + dumbbells', hl: ['legs', 'glutes'], props: [{ type: 'step', x1: 10, x2: 62, h: 24 }, { type: 'db' }], period: 2.6,
+      A: { hip: [0, 77], t: 8, l: { to: [30, 29], bend: 'f' }, r: { to: [-10, 5], bend: 'f' }, a: [0, 0], b: [-2, -2] },
+      B: { hip: [27, 101], t: 3, l: { to: [30, 29], bend: 'f' }, r: { to: [36, 64], bend: 'f' }, rf: 100, a: [0, 0], b: [-2, -2] },
+      cues: ['Hold light dumbbells by your sides', 'Whole foot on the box, push through that heel', 'Step down with control, switch legs halfway'],
+      easier: 'No dumbbells, and a lower box.',
+      muscles: 'Thighs and glutes'
+    },
+    'treadmill': {
+      name: 'Incline Treadmill Walk', g: 'cardio', gym: 'Treadmill', hl: ['legs'], period: 1.2,
+      props: [
+        { type: 'rect', x: -72, y: 0, w: 128, h: 12, r: 5, fill: '#3a3a44' },
+        { type: 'line', p: [[-66, 12], [50, 12]], w: 2, c: '#55555f' },
+        { type: 'line', p: [[54, 6], [68, 104]], w: 6 },
+        { type: 'rect', x: 56, y: 100, w: 28, h: 12, r: 3, fill: '#55555f' },
+        { type: 'line', p: [[64, 92], [30, 92]], w: 4 }
+      ],
+      A: { hip: [0, 86], t: 6, l: [25, 10], r: [-20, -35], lf: 100, rf: 50, a: [-25, -12], b: [30, 55] },
+      B: { hip: [0, 86], t: 6, l: [-20, -35], r: [25, 10], lf: 50, rf: 100, a: [30, 55], b: [-25, -12] },
+      cues: ['Start at 4 to 5 km/h with a 3 to 6% incline', 'Arms swing, do not hold the rails', 'You should be able to talk, but not sing'],
+      easier: 'Lower the incline to 0 to 2% and slow down.',
+      muscles: 'Legs and heart'
+    },
+    'bike': {
+      name: 'Stationary Bike', g: 'cardio', gym: 'Bike', hl: ['legs'], period: 1.4,
+      cycle: { c: [26, 32], r: 14 },
+      props: [
+        { type: 'line', p: [[-22, 4], [72, 4]], w: 6 },
+        { type: 'line', p: [[0, 74], [26, 32], [48, 4]], w: 5 },
+        { type: 'line', p: [[48, 4], [52, 104], [62, 108]], w: 5 },
+        { type: 'rect', x: -12, y: 73, w: 24, h: 5, r: 2, fill: '#55555f' },
+        { type: 'circle', c: [58, 30], r: 15, ring: true }
+      ],
+      dyn: [{ type: 'crank', c: [26, 32] }],
+      A: { hip: [0, 84], t: 32, h: 40, a: { to: [56, 108], bend: 'd' }, l: { to: [40, 32], bend: 'f' }, lf: 95 },
+      B: { hip: [0, 84], t: 32, h: 40, a: { to: [56, 108], bend: 'd' }, l: { to: [40, 32], bend: 'f' }, lf: 95 },
+      cues: ['Seat at hip height, slight bend in the knee at the bottom', 'Pedal smoothly at a steady pace', 'Add resistance when it starts to feel easy'],
+      easier: 'Lower the resistance and pedal slower.',
+      muscles: 'Legs and heart'
+    },
+    'rower': {
+      name: 'Rowing Machine', g: 'cardio', gym: 'Rower', hl: ['legs', 'back'], period: 3,
+      props: [
+        { type: 'rect', x: -84, y: 8, w: 134, h: 5, r: 2, fill: '#3a3a44' },
+        { type: 'line', p: [[-80, 0], [-80, 10]], w: 5 },
+        { type: 'line', p: [[48, 10], [60, 4]], w: 5 },
+        { type: 'circle', c: [68, 28], r: 16, fill: '#3a3a44' },
+        { type: 'line', p: [[30, 10], [22, 34]], w: 5, c: '#55555f' }
+      ],
+      dyn: [{ type: 'seat' }, { type: 'cable', from: [56, 32] }, { type: 'grip' }],
+      A: { hip: [-12, 24], t: 24, h: 30, a: { to: [38, 44], bend: 'd' }, l: { to: [24, 18], bend: 'u' }, lf: 160 },
+      B: { hip: [-44, 24], t: -18, h: -12, a: { to: [-34, 52], bend: 'b' }, l: { to: [24, 18], bend: 'u' }, lf: 160 },
+      cues: ['Push with your legs first', 'Then lean back slightly and pull the handle to your ribs', 'Reverse it: arms, body, then knees'],
+      easier: 'Row gently with low damper setting (3 to 4).',
+      muscles: 'Legs, back and heart'
     }
   };
+
+
+  const GROUP = { 'chair-squat': 'squat', 'squat': 'squat', 'split-squat': 'squat', 'step-up': 'squat', 'calf-raise': 'squat',
+    'glute-bridge': 'hinge', 'good-morning': 'hinge', 'rdl': 'hinge',
+    'wall-pushup': 'push', 'incline-pushup': 'push', 'pushup': 'push', 'shoulder-press': 'push',
+    'row': 'pull', 'bicep-curl': 'pull',
+    'dead-bug': 'core', 'bird-dog': 'core', 'knee-plank': 'core', 'plank': 'core',
+    'march': 'cardio', 'high-knee-march': 'cardio', 'knee-drive': 'cardio', 'walk': 'cardio',
+    'cat-cow': 'mobility', 'childs-pose': 'mobility' };
+  const GEAR = { 'rdl': 'Dumbbells', 'shoulder-press': 'Dumbbells', 'bicep-curl': 'Dumbbells', 'row': 'Dumbbells', 'incline-pushup': 'Bench', 'step-up': 'Step or box' };
+  Object.keys(EX).forEach((k) => { const e = EX[k]; e.key = k; if (!e.g) e.g = GROUP[k] || 'other'; if (!e.gym && GEAR[k]) e.gym = GEAR[k]; });
+
+  const SETUP = {
+ "leg-press": [
+  "Set the back rest so your knees bend to about 90° at the bottom",
+  "Feet flat, hip-width, in the middle of the platform",
+  "Release the safety handles before you start and lock them again when done"
+ ],
+ "chest-press": [
+  "Raise or lower the seat so the handles line up with mid-chest",
+  "Pick a weight you can push 12 times with good form",
+  "Grip the handles with straight wrists"
+ ],
+ "lat-pulldown": [
+  "Adjust the thigh pad so your legs are snug under it",
+  "Stand to grab the bar wider than your shoulders, then sit",
+  "Lean back slightly before you pull"
+ ],
+ "seated-row": [
+  "Clip a close-grip (V) handle to the low cable",
+  "Feet on the plate, knees slightly bent",
+  "Sit tall before you take the weight"
+ ],
+ "leg-extension": [
+  "Line your knee up with the machine's pivot",
+  "Set the shin pad just above your ankles",
+  "Adjust the back pad so your back is supported"
+ ],
+ "leg-curl": [
+  "The pad sits just above your heels",
+  "Knees just off the end of the bench",
+  "Hold the handles to keep your hips down"
+ ],
+ "hip-thrust": [
+  "Put the bench against a wall or rack so it cannot slide",
+  "Rest the bottom of your shoulder blades on the bench edge",
+  "Put a pad or towel under the dumbbell"
+ ],
+ "cable-kickback": [
+  "Attach the ankle strap to the lowest pulley",
+  "Strap on, face the machine and hold the frame",
+  "Start light and kick slowly"
+ ],
+ "treadmill": [
+  "Clip the safety key to your clothing",
+  "Start walking slowly before adding incline",
+  "Press stop to finish, do not jump off the belt"
+ ],
+ "bike": [
+  "Seat level with your hip bone when you stand beside the bike",
+  "Handlebars at a comfortable reach",
+  "Start with resistance around 3 to 5"
+ ],
+ "rower": [
+  "Strap your feet across the widest part",
+  "Damper setting 3 to 5 is plenty",
+  "Legs, body, then arms on the way back"
+ ],
+ "goblet-squat": [
+  "Start with a 4 to 8 kg dumbbell",
+  "Hold it vertically by the top plate"
+ ],
+ "rdl": [
+  "Start with 4 to 8 kg dumbbells",
+  "Keep them close to your legs the whole time"
+ ],
+ "shoulder-press": [
+  "Start with 2 to 5 kg dumbbells",
+  "Sit on a bench with back support if standing feels wobbly"
+ ],
+ "db-step-up": [
+  "Use a box or step about knee height or lower",
+  "Make sure the box will not slide"
+ ]
+};
+  Object.keys(SETUP).forEach((k) => { if (EX[k]) EX[k].setup = SETUP[k]; });
+  const SWAP_EXTRA = { cardio: ['step-up', 'db-step-up'] };
+  function alternatives(name) {
+    const k = keyFor(name); if (!k) return [];
+    const g = EX[k].g;
+    const out = Object.keys(EX).filter((x) => EX[x].g === g);
+    (SWAP_EXTRA[g] || []).forEach((x) => { if (!out.includes(x)) out.push(x); });
+    return out;
+  }
 
   // Names used elsewhere in the app that share a demo.
   const ALIAS = {
@@ -299,7 +585,10 @@
   function keyFor(name) {
     if (!name) return null;
     if (EX[name]) return name;
-    return ALIAS[String(name).toLowerCase()] || null;
+    const low = String(name).toLowerCase();
+    if (ALIAS[low]) return ALIAS[low];
+    if (!keyFor._names) { keyFor._names = {}; Object.keys(EX).forEach((k) => keyFor._names[EX[k].name.toLowerCase()] = k); }
+    return keyFor._names[low] || null;
   }
 
   // ---------- Precompute per exercise (pins, bounds) ----------
@@ -309,7 +598,7 @@
     if (ex.pinHands) { ex._nh = a.nh.slice(); ex._fh = (a.fh).slice(); }
     const pts = [];
     [0, 0.25, 0.5, 0.75, 1].forEach((k) => {
-      const s = frame(ex, k);
+      const s = frame(ex, k, k);
       ['hip', 'shoulder', 'nh', 'fh', 'na', 'fa', 'nk', 'fk', 'ne', 'fe', 'ntoe', 'ftoe'].forEach((n) => pts.push(s[n]));
       pts.push([s.head[0] - 11, s.head[1] + 11], [s.head[0] + 11, s.head[1] + 11]);
     });
@@ -317,6 +606,9 @@
       if (p.type === 'wall') pts.push([p.x + 6, 10]);
       if (p.type === 'bench' || p.type === 'step') { pts.push([p.x1, 0], [p.x2, p.h]); }
       if (p.type === 'chair') { pts.push([p.x1, 80], [p.x2, 0]); }
+      if (p.type === 'rect') { pts.push([p.x, p.y], [p.x + p.w, p.y + p.h]); }
+      if (p.type === 'line') { p.p.forEach((q) => pts.push(q)); }
+      if (p.type === 'circle') { pts.push([p.c[0] - p.r, p.c[1] + p.r], [p.c[0] + p.r, 0]); }
     });
     let x1 = Infinity, x2 = -Infinity, y2 = 0;
     pts.forEach((p) => { x1 = Math.min(x1, p[0]); x2 = Math.max(x2, p[0]); y2 = Math.max(y2, p[1]); });
@@ -331,8 +623,13 @@
     return ex;
   }
 
-  function frame(ex, k) {
+  function frame(ex, k, ph) {
     const p = blend(ex.A, ex.B, k);
+    if (ex.cycle) {
+      const a = -2 * Math.PI * (ph === undefined ? k / 2 : ph), c = ex.cycle.c, r = ex.cycle.r;
+      p.l = { to: [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)], bend: 'f' };
+      p.r = { to: [c[0] - r * Math.cos(a), c[1] - r * Math.sin(a)], bend: 'f' };
+    }
     const s = solve(p);
     if (ex.pinHands && ex._nh) {
       const bend = ex.handBend || 'b';
@@ -362,7 +659,10 @@
   function drawProps(ex, g) {
     const vb = ex._vb;
     (ex.props || []).forEach((p) => {
-      if (p.type === 'mat') el('rect', { x: vb[0] + 10, y: -1, width: vb[2] - 20, height: 4, rx: 2, fill: '#3b2a35' }, g);
+      if (p.type === 'mat') { const x1 = p.x1 !== undefined ? p.x1 : vb[0] + 10, x2 = p.x2 !== undefined ? p.x2 : vb[0] + vb[2] - 10; el('rect', { x: x1, y: -1, width: x2 - x1, height: 4, rx: 2, fill: '#3b2a35' }, g); }
+      if (p.type === 'rect') el('rect', { x: p.x, y: p.y, width: p.w, height: p.h, rx: p.r || 0, fill: p.fill || COL.prop }, g);
+      if (p.type === 'line') el('polyline', { points: p.p.map((q) => q.join(',')).join(' '), fill: 'none', stroke: p.c || COL.propLine, 'stroke-width': p.w || 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+      if (p.type === 'circle') el('circle', { cx: p.c[0], cy: p.c[1], r: p.r, fill: p.ring ? 'none' : (p.fill || COL.propLine), stroke: p.ring ? COL.propLine : 'none', 'stroke-width': 4 }, g);
       if (p.type === 'wall') el('rect', { x: p.x, y: -2, width: 8, height: 170, rx: 2, fill: COL.prop }, g);
       if (p.type === 'bench' || p.type === 'step') {
         el('rect', { x: p.x1, y: p.h - 7, width: p.x2 - p.x1, height: 7, rx: 3, fill: COL.propLine }, g);
@@ -393,6 +693,7 @@
       head: el('circle', { r: L.head, fill: COL.near }, g),
       nth: seg(W.th, isHl(ex, 'th') ? COL.hl : COL.near), nsh: seg(W.sh, isHl(ex, 'sh') ? COL.hl : COL.near), nfoot: seg(W.foot, COL.near),
       nua: seg(W.ua, isHl(ex, 'ua') ? COL.hl : COL.near), nfa: seg(W.fa, isHl(ex, 'fa') ? COL.hl : COL.near),
+      dyn: ex.dyn ? el('g', {}, g) : null,
       dbs: (ex.props || []).some((p) => p.type === 'db') ? [el('rect', { width: 16, height: 7, rx: 2, fill: '#8b8b96' }, g), el('rect', { width: 16, height: 7, rx: 2, fill: '#b9b9c4' }, g)] : null
     };
     container.innerHTML = '';
@@ -402,9 +703,41 @@
     return inst;
   }
 
+  const C = '#9a9aa6', PAD = '#5b5b68';
+  function dynSvg(ex, s) {
+    let o = '';
+    const ln = (a, b, w, c) => { o += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`; };
+    const rc = (cx, cy, w, h, c, r) => { o += `<rect x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}" rx="${r || 2}" fill="${c}"/>`; };
+    ex.dyn.forEach((d) => {
+      const at = s[d.at || 'nh'];
+      if (d.type === 'cable') ln(d.from, at, 1.6, C);
+      if (d.type === 'lever') ln(d.from, at, 5, COL.propLine);
+      if (d.type === 'grip') rc(s.nh[0], s.nh[1], 6, 14, '#b9b9c4', 2);
+      if (d.type === 'bar') rc(s.nh[0], s.nh[1], 34, 5, '#b9b9c4', 2);
+      if (d.type === 'goblet') rc(s.nh[0] - 3, s.nh[1] + 2, 9, 20, '#b9b9c4', 3);
+      if (d.type === 'hipdb') rc(s.hip[0], s.hip[1] + 10, 22, 9, '#b9b9c4', 3);
+      if (d.type === 'cuff') o += `<circle cx="${s.na[0]}" cy="${s.na[1]}" r="4.5" fill="#b9b9c4"/>`;
+      if (d.type === 'seat') rc(s.hip[0], 17, 26, 6, COL.propLine, 2);
+      if (d.type === 'crank') { ln(d.c, s.na, 3, C); ln(d.c, s.fa, 3, '#6c6c77'); o += `<circle cx="${d.c[0]}" cy="${d.c[1]}" r="4" fill="${C}"/>`; }
+      if (d.type === 'lp-plate') {
+        const u = d.d, pp = [-u[1], u[0]], a = s.na;
+        const c0 = [a[0] + u[0] * 7, a[1] + u[1] * 7];
+        ln([c0[0] - pp[0] * 12, c0[1] - pp[1] * 12], [c0[0] + pp[0] * 26, c0[1] + pp[1] * 26], 6, COL.propLine);
+      }
+      if (d.type === 'roller') {
+        const sx = (s.na[0] - s.nk[0]) / L.sh, sy = (s.na[1] - s.nk[1]) / L.sh;
+        const nx = -sy * d.side, ny = sx * d.side;
+        const c = [s.na[0] + nx * 8 - sx * 4, s.na[1] + ny * 8 - sy * 4];
+        ln(d.pivot, c, 5, COL.propLine);
+        o += `<circle cx="${c[0]}" cy="${c[1]}" r="6.5" fill="${PAD}"/>`;
+      }
+    });
+    return o;
+  }
   const setL = (e, a, b) => { e.setAttribute('x1', a[0]); e.setAttribute('y1', a[1]); e.setAttribute('x2', b[0]); e.setAttribute('y2', b[1]); };
-  function render(inst, k) {
-    const s = frame(inst.ex, k), P = inst.parts;
+  function render(inst, k, ph) {
+    const s = frame(inst.ex, k, ph), P = inst.parts;
+    if (P.dyn) P.dyn.innerHTML = dynSvg(inst.ex, s);
     setL(P.fua, s.shoulder, s.fe); setL(P.ffa, s.fe, s.fh);
     setL(P.fth, s.hip, s.fk); setL(P.fsh, s.fk, s.fa); setL(P.ffoot, s.fa, s.ftoe);
     const dx = s.shoulder[0] - s.hip[0], dy = s.shoulder[1] - s.hip[1], len = Math.hypot(dx, dy) || 1;
@@ -441,7 +774,7 @@
       // ease in-out with a short hold at each end
       let k = 0.5 - 0.5 * Math.cos(2 * Math.PI * ph);
       k = Math.min(1, Math.max(0, (k - 0.06) / 0.88));
-      render(inst, k);
+      render(inst, k, ph);
     });
     raf = live.size ? requestAnimationFrame(loop) : null;
   }
@@ -459,5 +792,5 @@
 
   function info(name) { const k = keyFor(name); return k ? EX[k] : null; }
 
-  global.Figures = { mount, has: (n) => !!keyFor(n), info, keyFor, list: () => Object.keys(EX), _frame: (k, t) => frame(prepare(EX[k]), t), _ex: EX };
+  global.Figures = { mount, has: (n) => !!keyFor(n), info, keyFor, alternatives, get: (k) => EX[k], list: () => Object.keys(EX), _frame: (k, t, ph) => frame(prepare(EX[k]), t, ph), _prep: (k) => prepare(EX[k]), _ex: EX };
 })(typeof window !== 'undefined' ? window : globalThis);

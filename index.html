@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,7 +27,7 @@ if('serviceWorker' in navigator){
   --pm:#ff5fa2;--beg:#34d399;--int:#fbbf24;--adv:#fa2d48;--radius:22px;
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);
 }
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html{background:#0a0a0c;height:-webkit-fill-available}
 body{background:var(--bg);color:var(--txt);font-family:'Bricolage Grotesque',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -400,8 +400,6 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
           <p>Structured EMOM programs</p>
         </div>
       </div>
-      <div class="section-h"><h2>Quick Workouts</h2></div>
-      <div class="qgrid" id="quick"></div>
     </section>
 
     <section class="page" id="p-strength">
@@ -892,13 +890,6 @@ ENDURANCE.forEach(p=>{
   r.querySelector('.bk').onclick=(e)=>{e.stopPropagation();toggleSave(p);refreshBookmarks();};
   r.onclick=()=>openWorkout(p);
   endEl.appendChild(r);
-});
-const quickEl=document.getElementById('quick');
-QUICK.forEach(q=>{
-  const d=document.createElement('div');d.className='qcard';
-  d.innerHTML=`<div class="glow" style="background:${BAR[q.cat]}"></div><div class="qe">${icon(ICAT[q.cat])}</div><div><h4>${q.name}</h4><div class="meta">${q.cat} · ${q.min} min</div></div>`;
-  d.onclick=()=>openWorkout(q);
-  quickEl.appendChild(d);
 });
 paintIcons();
 
